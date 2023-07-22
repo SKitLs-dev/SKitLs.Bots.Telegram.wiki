@@ -13,3 +13,10 @@ The project depends on the _**Telegram.Bot**_ library, which is used to work wit
 The primary contribution of this project lies in the functionality of typing nullable fields, allowing end-users of the library to create class objects representing specific actions, rather than relying on numerous if-else constructs. The internal components of the project handle all necessary checks and data processing, streamlining bot development and simplifying program logic.
 
 Ultimately, this project provides developers using C# with tools to create Telegram bots more quickly and efficiently. It reduces the amount of code required and enhances program readability by adopting an object-oriented approach and introducing field typing.
+
+# Overview
+This solution consists of next projects:
+1. **Core** - An essential core module that contains main architecture and logic that handles and casts incoming updates. All the basics can be used and implemented in other modules to extend basic functionality.
+2. AdvancedMessages
+3. ArgedInteractions
+4. [[PageNavs|SKitLs.Bots.Telegram.PageNavs]] - allows to create custom menus, using inline keyboards and callbacks.
