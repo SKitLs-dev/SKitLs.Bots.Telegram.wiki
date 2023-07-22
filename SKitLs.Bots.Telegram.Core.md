@@ -1,5 +1,3 @@
-# SKitLs.Bots.Telegram.Core
-
 An essential core module that contains main architecture and logic that handles and casts incoming updates. All the basics can be used and implemented in other modules to extend basic functionality.
 
 # Setup
