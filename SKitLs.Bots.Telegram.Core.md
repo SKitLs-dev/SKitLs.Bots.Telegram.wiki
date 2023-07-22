@@ -56,6 +56,88 @@ private static async Task Do_StartAsync(SignedMessageTextUpdate update)
 ```
 From now and on your bot is ready for use.
 
+# Settings
+TODO
+
+# Localization
+All solution projects support mechanics of localization. They are nested in _*.external_ namespace and will be moved to a special stand-alone SKitLs project.
+
+With Localization Service you can do both: localize debugging process or bot's behavior.
+
+Localized strings are loaded from a specific directory (you can set it via `DebugSettings.UpdateLocalsPath(string)`) by the next pattern: all *.json files are collected and splitted into groups by their leading characters. Each group is put in accordance with some language by filename's first characters. After that file is parsed, unpacked and integrated in localization service.
+
+While creating your own files, you can name them as you want. The only rule is following next search pattern: `{lang}.*.json`.
+
+> **For example:** all the files _"en.data.json"_, _"en.admin.json"_, _"en.review.json"_, placed in localization directory, would be added to English 'EN' dictionary.
+
+To access Localiztor just resolve appropriate interface or use a shortcut:
+```C#
+myBotManager.ResolveService<ILocalizator>().DoAction();
+// or
+myBotManager.Localizator.DoAction();
+```
+
+# Exceptions
+Exception are based on `SKTgExcpetion` class and go with Localizator.
+
+Exceptions are marked as Internal, External or Inexternal by their origin type.
+1. Internal - thrown as a result of some internal processes. For example, some data was not defined.
+2. Inexternal  - thrown either by some internal processes or external actions.
+3. External - thrown as a result of some external actions. For example, user tried to add duplication.
+
+To simplify debugging process, `SKTgExcpetion` does not contain exception message, but carries a reference to its localization string.
+Exceptions' messages and captions are hosted in localization files.
+
+**For example**
+
+`en.core.json`
+```JSON
+{
+  "system.ExternalExcep": "This exception is marked as External. It means that it occurred because of external actions and code. Please make sure your code is safe.",
+  "system.InexternalExcep": "This exception can be both: Internal or External. Please make sure your code is safe. If you are sure it's ok - add an issue via GitHub.",
+  "system.InternalExcep": "This exception is marked as Internal. It means that it occurred because of internal library problems. Please save info about exception context and share it via GitHub.",
+
+  "exceptionCap.NullOwner": "Null Owner",
+  "exceptionMes.NullOwner": "Was not able to access an owner of a type {0}.",
+}
+```
+`NullOwnerException.cs`
+```C#
+public class NullOwnerException : SKTgException
+{
+    public Type SenderType { get; private set; }
+    public NullOwnerException(Type senderType) : base("NullOwner", SKTEOriginType.Inexternal, senderType.Name)
+    {
+        SenderType = senderType;
+    }
+}
+```
+Every exception is printed with help of `CustomLoggingExtension.cs`, so the code is:
+```C#
+if (exception is SKTgException sktg)
+{
+    errorMes += "SKitLs.Bots.Telegram Error\n";
+    errorMes += $"\n{Local(logger, sktg.CaptionLocalKey)}\n";
+    errorMes += $"{Local(logger, sktg.MessgeLocalKey, sktg.Format)}";
+
+    warn = sktg.OriginType switch
+    {
+      SKTEOriginType.Internal => Local(logger, "system.InternalExcep"),
+      SKTEOriginType.Inexternal => Local(logger, "system.InexternalExcep"),
+      SKTEOriginType.External => Local(logger, "system.ExternalExcep"),
+      _ => null,
+    };
+}
+```
+Thrown by ChatScanner NullOwnerException would have next output if settings language is 'EN':
+```
+Exception was thrown: SKitLs.Bots.Telegram Error
+
+Null Owner
+Was not able to access an owner of a type ChatScanner.
+This exception can be both: Internal or External. Please make sure your code is safe. If you are sure it's ok make - pull request via GitHub.
+```
+
 # Features
 The idea of this module is to unify incoming telegram updates. Three main aspects of this module are: casted updates, handling architecture and services.
 
