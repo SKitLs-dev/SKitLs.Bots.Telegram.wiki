@@ -67,10 +67,11 @@ private static async Task Do_StartAsync(SignedMessageTextUpdate update)
 ```
 From now and on your bot is ready for use.
 
-# Settings
+# Features
+## Settings
 You can explore bot settings via BotManager.Settings property and using BotBuilder.DebugSettings.
 
-# Localization
+## Localization
 All solution projects support mechanics of localization. They are nested in _*.external_ namespace and will be moved to a special stand-alone SKitLs project.
 
 With Localization Service you can do both: localize debugging process or bot's behavior.
@@ -88,7 +89,7 @@ myBotManager.ResolveService<ILocalizator>().DoAction();
 myBotManager.Localizator.DoAction();
 ```
 
-# Exceptions
+## Exceptions
 Exception are based on `SKTgExcpetion` class and go with Localizator.
 
 Exceptions are marked as Internal, External or Inexternal by their origin type.
@@ -149,7 +150,6 @@ Was not able to access an owner of a type ChatScanner.
 This exception can be both: Internal or External. Please make sure your code is safe. If you are sure it's ok make - pull request via GitHub.
 ```
 
-# Features
 ## Casted Updates
 ```C#
 namespace SKitLs.Bots.Telegram.Core.Model.UpdatesCasting;
