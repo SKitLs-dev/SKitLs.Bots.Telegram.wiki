@@ -1,0 +1,1 @@
+Stateful (Waiting for review) - allows you to define Stateful Users, which means you can split your logic into independent parts, that would be executed only if user's state matches action condition (kinda of a simplified Orleans model).
