@@ -1,1 +1,1 @@
-If you don't understand how this or that thing works, don't be shy and share your ideas in [discussion](https://github.com/Sargeras02/SKitLs.Bots.Telegram/discussions/1).
+If you don't understand how this or that thing works, please share your problem in [discussion](https://github.com/Sargeras02/SKitLs.Bots.Telegram/discussions/1).
