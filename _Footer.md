@@ -1,1 +1,1 @@
-If you don't understand how this or that thing works, don't be shy and share your ideas in discussion.
+If you don't understand how this or that thing works, don't be shy and share your ideas in [discussion](https://github.com/Sargeras02/SKitLs.Bots.Telegram/discussions/1).
