@@ -1,0 +1,1 @@
+BotProcesses (Messy, unstable) - with a help of this module you can realize simple step-by-step input. Just create some holder class and push it to Process. Interior code will ask user for info until input is completed.
