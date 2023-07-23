@@ -1,5 +1,7 @@
 An essential core module that contains main architecture and logic that handles and casts incoming updates. All the basics can be used and implemented in other modules to extend basic functionality.
 
+The idea of this module is to unify incoming telegram updates. Three main aspects of this module are: casted updates, handling architecture and services.
+
 # Setup
 This project is available as a NuGet package. To install it run:
 ```C#
@@ -13,42 +15,51 @@ Updates casting and handling logic realized in a model of five-step funnel:
 3. IUpdateHandler<T>
 4. IActionManager<T>
 5. IBotAction<T>
+
 If you would like to dive in in this architecture, see [Handling architecture](#handling-architecture) section.
 
 To use project's facilities use `BotBuilder` and `ChatDesigner` classes. See [Functions and examples](#functions-and-examples) for more info. These two classes are wizard constructors for `BotManager` and `ChatScanner` classes, which are two basic ones.
 
-# Functions and examples
 BotManager - the heart of your bot - does not have public constructor. Use BotBuilder wizard constructor class instead.
-1. Just raise static `BotBuilder.NewBuilder()` function to create a new Builder and explore its functinality.
+1. Just raise static `BotBuilder.NewBuilder()` function to create a new Builder and explore its functionality.
 2. Via BotBuilder you can design your BotManager for your needs, using closed, safe functions.
 3. After you have set up all interior you can get your constructed BotManager with a `BotBuilder.Build()` function.
 4. To activate your bot use `BotManager.Listen()` function.
 
 The same process is applicable for ChatScanners, used for processing updates from chats, via their wizard constructor class `ChatDesigner`.
 
-## Quick Start example
+# Quick Start
 Create a new Console Project and paste this syntax directly into your Program class:
 ```C#
 static async Task Main(string[] args)
 {
-   var privateMessages = new DefaultSignedMessageUpdateHandler();
-   var privateTexts = new DefaultSignedMessageTextUpdateHandler
-   {
-       CommandsManager = new DefaultActionManager<SignedMessageTextUpdate>()
-   };
-   privateTexts.CommandsManager.AddSafely(StartCommand);
-   privateMessages.TextMessageUpdateHandler = privateTexts;
+    // Update Handler for Message updates.
+    var privateMessages = new DefaultSignedMessageUpdateHandler();
+    // Update Handler for Text Message updates with a Commands Manager.
+    var privateTexts = new DefaultSignedMessageTextUpdateHandler
+    {
+        CommandsManager = new DefaultActionManager<SignedMessageTextUpdate>()
+    };
+    // Add Start command to manager
+    privateTexts.CommandsManager.AddSafely(StartCommand);
+    // Add Texts handler to Messages handler
+    privateMessages.TextMessageUpdateHandler = privateTexts;
+    
+    // Create new designer and use messages handler
+    ChatDesigner privates = ChatDesigner.NewDesigner()
+       .UseMessageHandler(privateMessages);
 
-   ChatDesigner privates = ChatDesigner.NewDesigner()
-      .UseMessageHandler(privateMessages);
-
-   await BotBuilder.NewBuilder("YOUR_TOKEN")
-      .EnablePrivates(privates)
-      .Build()
-      .Listen();
+    await BotBuilder.NewBuilder("YOUR_TOKEN")
+       .EnablePrivates(privates)
+       // If you wish, you can use same designer in other chats:
+       // .EnableGroups(privates)
+       .Build()
+       .Listen();
 }
 
+// Declare your BotAction as a command, that reacts on '/start'
 private static DefaultCommand StartCommand => new("start", Do_StartAsync);
+// An action that would be executed
 private static async Task Do_StartAsync(SignedMessageTextUpdate update)
 {
    await update.Owner.DeliveryService.ReplyToSender("Hello, world!", update);
@@ -57,7 +68,7 @@ private static async Task Do_StartAsync(SignedMessageTextUpdate update)
 From now and on your bot is ready for use.
 
 # Settings
-TODO
+You can explore bot settings via BotManager.Settings property and using BotBuilder.DebugSettings.
 
 # Localization
 All solution projects support mechanics of localization. They are nested in _*.external_ namespace and will be moved to a special stand-alone SKitLs project.
@@ -112,7 +123,7 @@ public class NullOwnerException : SKTgException
     }
 }
 ```
-Every exception is printed with help of `CustomLoggingExtension.cs`, so the code is:
+Every exception is printed with help of `CustomLoggingExtension` extension class, so the code is:
 ```C#
 if (exception is SKTgException sktg)
 {
@@ -139,8 +150,6 @@ This exception can be both: Internal or External. Please make sure your code is 
 ```
 
 # Features
-The idea of this module is to unify incoming telegram updates. Three main aspects of this module are: casted updates, handling architecture and services.
-
 ## Casted Updates
 ```C#
 namespace SKitLs.Bots.Telegram.Core.Model.UpdatesCasting;
@@ -168,6 +177,14 @@ namespace SKitLs.Bots.Telegram.Core.Model.UpdateHandlers;
 namespace SKitLs.Bots.Telegram.Core.Model.Management;
 namespace SKitLs.Bots.Telegram.Core.Model.Interactions;
 ```
+
+Bot's architecture flow
+![Overall info](https://github.com/Sargeras02/SKitLs.Bots.Telegram/assets/38318884/f5692a0d-2ec7-4736-8df2-a7f56d717f6a)
+
+Bot's architecture colored by their openness
+![Review info](https://github.com/Sargeras02/SKitLs.Bots.Telegram/assets/38318884/0701b233-d261-45d3-ad15-dad16d7103b3)
+
+***
 
 Overall there are five-level funnel of processing server updates.
 1. **Step one: Bot Manager.**
@@ -211,7 +228,7 @@ Overall there are five-level funnel of processing server updates.
 
 Overall this three steps can be presented as a fork or a tree, where step by step raw server update is being unpacked and simplified. In that form they are ready to raise a certain action, declared by end-user.
 
-![Bots Telegram Architecture](https://github.com/Sargeras02/SKitLs.Bots.Telegram/assets/38318884/6ae2ae35-50bc-44e1-92d3-c12817a2d976)
+![Bots Telegram Architecture inf](https://github.com/Sargeras02/SKitLs.Bots.Telegram/assets/38318884/1e4fb01b-ba05-45d1-aa23-545f6e431fc2)
 
 Though previous parts were focused on preparing incoming data for the work, fourth and fifth parts were created to make the process of programming more like an art rather than a routine. They include: Actions and Action Managers.
 
@@ -272,7 +289,7 @@ Though previous parts were focused on preparing incoming data for the work, four
 
 ---
 
-Probably, this funnel looks a bit scary and complex, but if are not intersted in diving into library interior you are still able to use prewritten defaults in your project and only code Actions logic to launch your bot. Their functionality covers all the basic needs.
+Probably, this funnel looks a bit scary and complex, but if are not interested in diving into library interior you are still able to use prewritten defaults in your project and only code Actions logic to launch your bot. Their functionality covers all the basic needs.
 
 You will find all the necessary information in _"Setup, usage and examples"_ paragraph.
 
@@ -280,11 +297,11 @@ You will find all the necessary information in _"Setup, usage and examples"_ par
 ```C#
 namespace SKitLs.Bots.Telegram.Core.Model.Building;
 ```
-Though in 99 of 100 cases your project will have the only one object of a type `BotManager` (untill you are nesting several bots in one solution), BotManager is not created as a static one class to keep solution flexible and generic.
+Though in 99 of 100 cases your project will have the only one object of a type `BotManager` (until you are nesting several bots in one solution), BotManager is not created as a static one class to keep solution flexible and generic.
 
 So how can you access Bot Manager's interior during runtime process? For these needs 'Owners System' is realized.
 
-But BotManager's costructor is an internal one and a new object can be only created with a `BotBuilder` after all classes and services that need their Owner are already initialized. It means that instead of
+But BotManager's constructor is an internal one and a new object can be only created with a `BotBuilder` after all classes and services that need their Owner are already initialized. It means that instead of
 ```C#
 BotBuilder.NewBuilder(token)
    .EnablePrivates(privates)
@@ -293,7 +310,7 @@ BotBuilder.NewBuilder(token)
 ```
 you will have to assign your .Build(...) object to some variable and then step-by-step reassign each Owner property, what is quite messy.
 
-To prevent it, Dynamic Compilation is realized. Just implemet `IOwnerCompilable` interface to your class, that should be owned.
+To prevent it, Dynamic Compilation is realized. Just implement `IOwnerCompilable` interface to your class, that should be owned.
 
 You can do it in the next way:
 ```C#
@@ -358,3 +375,13 @@ To prevent your `IOwnerCompilable` from automatic assigning for some reason, you
 [OwnerCompileIgnore]
 public ILocalizator Localizator => ResolveService<ILocalizator>();
 ```
+
+# Users Manager
+By default your bot would not collect and save any data about users. Necessary data would be created during runtime based on incoming update to handle it and all the resources would be released as soon as update is handled.
+
+To be able to save this data an `IUserManager` interface is declared. Users Manager is stand-alone prototype that could be implemented in your project and added to your bot with ChatDesigner:
+```C#
+ChatDesigner chatDesigner = ChatDesigner.NewDesigner()
+    .UseUsersManager(/*your manager*/);
+```
+Users Manager has default realization in *.DataBases project.
