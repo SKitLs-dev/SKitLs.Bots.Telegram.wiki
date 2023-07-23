@@ -376,7 +376,7 @@ To prevent your `IOwnerCompilable` from automatic assigning for some reason, you
 public ILocalizator Localizator => ResolveService<ILocalizator>();
 ```
 
-# Users Manager
+## Users Manager
 By default your bot would not collect and save any data about users. Necessary data would be created during runtime based on incoming update to handle it and all the resources would be released as soon as update is handled.
 
 To be able to save this data an `IUserManager` interface is declared. Users Manager is stand-alone prototype that could be implemented in your project and added to your bot with ChatDesigner:
