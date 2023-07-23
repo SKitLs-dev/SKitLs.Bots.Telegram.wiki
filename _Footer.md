@@ -1,0 +1,1 @@
+If you don't understand how this or that thing works, don't be shy and share your ideas in discussion.
