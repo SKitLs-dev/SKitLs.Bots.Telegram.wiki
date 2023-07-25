@@ -224,7 +224,7 @@ public IMesMenu Build(IBotPage? previous, IBotPage owner, ISignedUpdate update)
     };
 
     // Dynamically add all pages
-    PagesLinks.ForEach(page => res.Add(string.Format(IPageMenu.NavigationLabelMask, page.GetLabel(update)), mm.OpenPageCallabck, new(page)));
+    PagesLinks.ForEach(page => res.Add(string.Format(IPageMenu.NavigationLabelMask, page.GetLabel(update)), mm.OpenPageCallabck, new NavigationArgs(page)));
 
     // Dynamically add all actions
     Actions.ForEach(act => res.Add(act));
@@ -232,7 +232,7 @@ public IMesMenu Build(IBotPage? previous, IBotPage owner, ISignedUpdate update)
     if (previous is not null)
         res.Add(update.Owner.ResolveBotString(PNSettings.BackButtonLocalKey), mm.BackCallabck, true);
     if (ExitButtonLink is not null)
-        res.Add(update.Owner.ResolveBotString(PNSettings.ExitButtonLocalKey), mm.OpenPageCallabck, new(ExitButtonLink, true), true);
+        res.Add(update.Owner.ResolveBotString(PNSettings.ExitButtonLocalKey), mm.OpenPageCallabck, new NavigationArgs(ExitButtonLink, true), true);
 
     return res;
 }
