@@ -1,8 +1,24 @@
-ArgedInteractions
+# General
 
 **Status:** Released
 
 Helps to create more complicated actions with arguments and other. Especially perfect for callbacks.
+
+# Shot
+
+From
+```
+Callback.Data = "ActionName;arg1;arg2;arg3"
+```
+Get
+```
+class SomeArgumentClass
+{
+    Foo Arg1;
+    int Arg2;
+    User Arg3;
+}
+```
 
 # Setup
 
@@ -11,6 +27,7 @@ dotnet add package SKitLs.Bots.Telegram.ArgedInteractions
 ```
 
 # Usage
+## IArgsSerilalizerService
 To use project's facilities add new `IArgsSerilalizerService` to Bot's Services:
 ```C#
 BotBuilder.NewBuilder("your_token")
@@ -32,6 +49,7 @@ private static async Task Do_StartAsync(SignedMessageTextUpdate update)
 ```
 See [Argumented Actions](#argumented-actions) for an example.
 
+## Serialization rules
 Serializer works in two ways: De/Serializing complicated objects and Un/Packing unique data pieces.
 It works by next principle:
 1. When working with complicated objects, serializer gets all properties, marked with `BotActionArgumentAttribute`.
@@ -72,6 +90,7 @@ public void Rule(BotManager owner)
 ```
 See [Defining custom rules](#defining-custom-rules) section for more flexible solutions.
 
+## Accessing deserialized data
 When all things are setup, you can use it in your code:
 ```C#
 public IArgedAction<Foo, SignedCallbackUpdate> FooCallback => new BotArgedCallback<Foo>("fooCallBase", "Foo Label", Do_FooAsync);
@@ -86,6 +105,7 @@ private async Task Do_FooAsync(Foo args, SignedCallbackUpdate update)
 ```
 See [how argumented actions are used](#using-argumented-actions) in the `*.PageNavs` project.
 
+## Integrating to menu
 To integrate your Arg Action you can do both: use .GetSerializedData() or use `PairedInlineMenu` with preset `IArgsSerilalizerService`:
 ```C#
 var foo = new(False);
@@ -104,7 +124,7 @@ for (int i = 0; i < 10; i++)
     res.Add(FooCallback, new Foo(i % 2 == 0))
 }
 ```
-See `*.PageNavs` [menu's building process](#adding-arg-actions) to get an example.
+See `*.PageNavs` [menu's building process](#adding-arg-actions-to-menus) to get an example.
 
 # Examples
 ## Argumented Actions
@@ -213,7 +233,7 @@ It allows to to get, open certain page and store it in session data in just two 
 OpenMenuPage;15;false
 ```
 
-## Adding arg actions
+## Adding arg actions to menus
 This is how message's menu is built in `PageNavMenu`:
 ```C#
 public IMesMenu Build(IBotPage? previous, IBotPage owner, ISignedUpdate update)
