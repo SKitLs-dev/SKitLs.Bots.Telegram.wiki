@@ -17,9 +17,9 @@ BotBuilder.NewBuilder("your_token")
 ```
 From now and on it can handle new advanced messages.
 
-*. Use `OutputMessageText` class to enable menus.
-*. Use `EditWrapper` class to update existing message text.
-*. Use `ReplyMenu` class to add reply menu to your message.
-*. Use `InlinePairedMenu` class to add inline menu.
+* Use `OutputMessageText` class to enable menus.
+* Use `EditWrapper` class to update existing message text.
+* Use `ReplyMenu` class to add reply menu to your message.
+* Use `InlinePairedMenu` class to add inline menu.
 
 Check `SKitLs.Bots.Telegram.AdvancedMessages.Model` namespace to explore more facilities.
