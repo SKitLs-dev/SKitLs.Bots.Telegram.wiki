@@ -82,6 +82,26 @@ private async Task Do_FooAsync(Foo args, SignedCallbackUpdate update)
 ```
 See [how argumented actions are used](#using-argumented-actions) in the `*.PageNavs` project.
 
+To integrate your Arg Action you can do both: use .GetSerializedData() or use `PairedInlineMenu` with preset `IArgsSerilalizerService`:
+```C#
+var foo = new(False);
+var service = update.Owner.ResolveService<IArgsSerilalizerService>();
+var menu = new PairedInlineMenu();
+menu.Add(FooCallback.Label, FooCallback.GetSerializedData(foo, service));
+```
+or
+```C#
+var res = new PairedInlineMenu()
+{
+    Serializer = update.Owner.ResolveService<IArgsSerilalizerService>(),
+};
+for (int i = 0; i < 10; i++)
+{
+    res.Add(FooCallback, new Foo(i % 2 == 0))
+}
+```
+See `*.PageNavs` [menu's building process](#adding-arg-actions) to get an example.
+
 # Examples
 ## Argumented Actions
 Look at how argumented actions are realized:
@@ -187,4 +207,33 @@ private async Task OpenMenuAsync(NavigationArgs args, SignedCallbackUpdate updat
 It allows to to get, open certain page and store it in session data in just two lines of a code, though callback data looks like:
 ```
 OpenMenuPage;15;false
+```
+
+## Adding arg actions
+This is how message's menu is built in `PageNavMenu`:
+```C#
+public IMesMenu Build(IBotPage? previous, IBotPage owner, ISignedUpdate update)
+{
+    // To access preset Callbacks
+    var mm = update.Owner.ResolveService<IMenuManager>();
+
+    var res = new PairedInlineMenu()
+    {
+        Serializer = update.Owner.ResolveService<IArgsSerilalizerService>(),
+        ColumnsCount = ColumnsCount,
+    };
+
+    // Dynamically add all pages
+    PagesLinks.ForEach(page => res.Add(string.Format(IPageMenu.NavigationLabelMask, page.GetLabel(update)), mm.OpenPageCallabck, new(page)));
+
+    // Dynamically add all actions
+    Actions.ForEach(act => res.Add(act));
+
+    if (previous is not null)
+        res.Add(update.Owner.ResolveBotString(PNSettings.BackButtonLocalKey), mm.BackCallabck, true);
+    if (ExitButtonLink is not null)
+        res.Add(update.Owner.ResolveBotString(PNSettings.ExitButtonLocalKey), mm.OpenPageCallabck, new(ExitButtonLink, true), true);
+
+    return res;
+}
 ```
