@@ -1,1 +1,0 @@
-ArgedInteractions (Waiting for review) - helps to create more complicated actions with arguments and other. Especially perfect for callbacks.
