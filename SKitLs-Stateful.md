@@ -20,7 +20,8 @@ var commandsManager = new DefaultActionManager<SignedMessageTextUpdate>();
 privateText.CommandsManager = commandsManager;
 var privateMessages = new DefaultSignedMessageUpdateHandler();
 privateMessages.TextMessageUpdateHandler = privateText;
-
+```
+```C#
 // Advanced realization
 var privateCallbacks = new DefaultCallbackHandler();
 
@@ -29,7 +30,8 @@ var statefulCallbacks = new DefaultStatefulManager<SignedCallbackUpdate>();
 
 // other code...                
 privateCallbacks.CallbackManager = statefulCallbacks;
-
+```
+```C#
 // Defining
 ChatDesigner privates = ChatDesigner.NewDesigner()
     .UseMessageHandler(privateMessages)
