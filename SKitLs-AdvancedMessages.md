@@ -2,6 +2,9 @@
 
 Provides methods for organization more complicated messages sending, inc. Messages Editing, Dynamic Messages (depending on update's content), enabling menus and other.
 
+# Shot
+Formatted messages, Menus and Media.
+
 # Setup
 ```
 dotnet add package SKitLs.Bots.Telegram.AdvancedMessages
