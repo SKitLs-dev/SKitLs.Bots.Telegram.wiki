@@ -17,7 +17,7 @@ Ultimately, this project provides developers using C# with tools to create Teleg
 # Overview
 This solution consists of next projects:
 1. **[[Core|SKitLs Core]] (Stable)** - An essential core module that contains main architecture and logic that handles and casts incoming updates. All the basics can be used and implemented in other modules to extend basic functionality.
-2. _AdvancedMessages (Unstable)_ - helps to organize more complicated messages sending, inc. Messages Editing, Dynamic Messages (depending on update's content), enabling menus and other.
+2. **[[AdvancedMessages|SKitLs AdvancedMessages]] (Released)_ - helps to organize more complicated messages sending, inc. Messages Editing, Dynamic Messages (depending on update's content), enabling menus and other.
 3. _Stateful (Waiting for review)_ - allows you to define Stateful Users, which means you can split your logic into independent parts, that would be executed only if user's state matches action condition _(kinda of a simplified Orleans model)_.
 4. **[[ArgedInteractions|SKitLs ArgedInteractions]] (Released)** - helps to create more complicated actions with arguments and other. Especially perfect for callbacks.
 5. **[[PageNavs|SKitLs PageNavs]] (Stable)** - allows to create custom menus, using inline keyboards and callbacks.
