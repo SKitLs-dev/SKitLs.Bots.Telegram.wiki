@@ -10,7 +10,10 @@ dotnet add package SKitLs.Bots.Telegram.AdvancedMessages
 # Usage
 Update delivery system in your bot manager to Advanced one.
 ```C#
-
+BotBuilder.NewBuilder("your_token")
+    .EnablePrivates(privates)
+    .CustomDelievery(new AdvancedDelieverySystem())
+    .Build();
 ```
 From now and on it can handle new advanced messages.
 
