@@ -79,9 +79,8 @@ private async Task Do_FooAsync(Foo args, SignedCallbackUpdate update)
     text += args.GetAppendix(update.OriginalSource.Id)
     await Owner.DeliveryService.ReplyToSender(text, update)
 }
-See [how argumented actions are used](#using-argumented-actions) in the `*.PageNavs` project.
-
 ```
+See [how argumented actions are used](#using-argumented-actions) in the `*.PageNavs` project.
 
 # Examples
 ## Argumented Actions
