@@ -1,1 +1,0 @@
-AdvancedMessages (Unstable) - helps to organize more complicated messages sending, inc. Messages Editing, Dynamic Messages (depending on update's content), enabling menus and other.
