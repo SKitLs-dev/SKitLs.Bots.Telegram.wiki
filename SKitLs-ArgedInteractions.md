@@ -1,4 +1,8 @@
-ArgedInteractions (Waiting for review) - helps to create more complicated actions with arguments and other. Especially perfect for callbacks.
+ArgedInteractions
+
+**Status:** Released
+
+Helps to create more complicated actions with arguments and other. Especially perfect for callbacks.
 
 # Setup
 
