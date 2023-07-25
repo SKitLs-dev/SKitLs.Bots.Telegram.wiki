@@ -26,7 +26,7 @@ private static async Task Do_StartAsync(SignedMessageTextUpdate update)
     // You code goes here
 }
 ```
-See [Argumented Actions|#argumented-actions] for an example.
+See [Argumented Actions](#argumented-actions) for an example.
 
 Serializer works in two ways: De/Serializing complicated objects and Un/Packing unique data pieces.
 It works by next principle:
@@ -66,7 +66,7 @@ public void Rule(BotManager owner)
     owner.ResolveService<IArgsSerilalizerService>().AddRule(fooRule);
 }
 ```
-See [Defining custom rules|#defining-custom-rules] section for more flexible solutions.
+See [Defining custom rules](#defining-custom-rules) section for more flexible solutions.
 
 When all things are setup, you can use it in your code:
 ```C#
@@ -79,7 +79,7 @@ private async Task Do_FooAsync(Foo args, SignedCallbackUpdate update)
     text += args.GetAppendix(update.OriginalSource.Id)
     await Owner.DeliveryService.ReplyToSender(text, update)
 }
-See [how argumented actions are used|#using-argumented-actions] in the `*.PageNavs` project.
+See [how argumented actions are used](#using-argumented-actions) in the `*.PageNavs` project.
 
 ```
 
