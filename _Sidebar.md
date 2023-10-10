@@ -1,1 +1,1 @@
-[Main](null)
+# [.Core Module](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core-Overview)
