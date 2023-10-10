@@ -385,3 +385,51 @@ ChatDesigner chatDesigner = ChatDesigner.NewDesigner()
     .UseUsersManager(/*your manager*/);
 ```
 Users Manager has default realization in *.DataBases project.
+
+# Full Documentation
+
+## General Abstractions
+
+### IDebugNamed
+
+### IBotActionsHolder
+
+WIP
+
+### IBotUser
+
+The `IBotUser` interface represents a fundamental building block for bot user instances. It is designed to allow developers to extend user functionality as needed. Here's a brief overview:
+
+* Purpose: The primary purpose of this interface is to provide a structured way to interact with bot user data within your application.
+* Structure: The IBotUser interface includes a single property
+    * `long TelegramId`: This property retrieves the Telegram ID of the user. It's particularly useful for sending messages directly to a specific user instead of relying on chat IDs.
+* Usage: When implementing this interface, you can extend it to include additional properties and methods that are specific to your bot user's needs. This flexibility allows you to tailor user objects to suit your application's requirements.
+
+By implementing IBotUser, you can create and manage user instances efficiently and enhance their functionality as your bot application evolves.
+
+Extension: IStateful User (.Stateful), IRoledUser (.Roles), IPermitteUser (.Roles)
+
+### IUsersManager
+
+The `IUsersManager` interfaces provide a powerful toolkit for managing user data within a bot application. Here's an overview of these interfaces:
+
+* Purpose: These interfaces are designed to simplify and streamline the management of user data, catering to the specific type of user data your application requires.
+* Structure: There are two interfaces in this family:
+    * IUsersManager\<T\>: This generic interface allows you to manage user data of a specific type T, which is typically expected to implement the IBotUser interface.
+    * IUsersManager: This non-generic interface is a convenient extension of IUsersManager<T> with a default type of IBotUser. It inherits the methods and events from IUsersManager\<T\> for managing users of the default type.
+
+    Both include several methods:
+    * SignedUpdateHandled: An event that occurs when a signed update is handled, providing user data for the sender.
+    * CheckIfRegisteredAsync(long telegramId): Asynchronously checks if a user with a specified Telegram ID is registered.
+    * GetUserByIdAsync(long telegramId): Asynchronously retrieves user data for a given Telegram ID.
+    * RegisterNewUserAsync(ICastedUpdate update): Asynchronously registers a new user using incoming update data.
+
+* Usage: Implementing these interfaces in your bot application allows you to create, update, and manage user data efficiently. You can tailor these interfaces to handle your specific user data requirements, making it a versatile solution for user management.
+
+By utilizing the IUsersManager interfaces, you can ensure a robust and customizable user management system within your bot application, accommodating different user data types and use cases.
+
+Realization: DbUserManager (.DataBases) - allows to base your UM on IBotDataSet.
+
+### IApplicant<T>
+
+WIP
