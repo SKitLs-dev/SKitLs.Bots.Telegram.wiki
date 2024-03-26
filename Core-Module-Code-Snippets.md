@@ -1,9 +1,11 @@
+_Please note: the entire project is carried out by one person. Some examples may be outdated. If you find outdated code, please create a new issue. Up-to-dated code is contained in the project._
+
 # Contents
-Create new bot
+* [Create new bot](#Create-new-bot)
 
 # Create new bot
 
-[AA](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#Overview)
+To review the architecture of handlers (`SignedMessageBaseHandler`), managers (`LinearActionManager`), and updates, visit [this link](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#Module-Review).
 
 ```C#
         static async Task Main(string[] args)
@@ -35,3 +37,5 @@ Create new bot
             }
         }
 ```
+
+_Last review: .Core v3.1.1_
