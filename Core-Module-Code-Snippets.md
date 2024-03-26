@@ -3,6 +3,8 @@ Create new bot
 
 # Create new bot
 
+[AA](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#Overview)
+
 ```C#
         static async Task Main(string[] args)
         {
