@@ -1,6 +1,6 @@
 # Releases
 * ## [v3 Review](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/v3-Review)
-# Code Snippets
+# [Code Snippets](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/Code-Snippets)
 * WIP
 # Detalization
 ## [**Core** Module](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core-Overview)
