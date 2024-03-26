@@ -1,14 +1,26 @@
 An essential core module that contains main architecture and logic that handles and casts incoming updates. All the basics can be used and implemented in other modules to extend basic functionality.
 
-The idea of this module is to unify incoming telegram updates. Three main aspects of this module are: casted updates, handling architecture and services.
+*The idea of this module* is to unify incoming telegram updates. Three main aspects of this module are: casted updates, handling architecture and services.
+
+# Contents
+* [Setup](#Setup)
+* [Module Review](#module-review)
 
 # Setup
-This project is available as a NuGet package. To install it run:
-```C#
+
+## Download Package
+
+This project is available as a [NuGet package](https://www.nuget.org/packages/SKitLs.Bots.Telegram.Core). To install it run:
+
+```
 dotnet add package SKitLs.Bots.Telegram.Core
 ```
 
-# Overview
+## Download Locals
+
+Get the required localization files from [the repository](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/tree/master/locals) and install them in the folder `/resources/locals`.
+
+# Module Review
 Updates casting and handling logic realized in a model of five-step funnel:
 1. BotManager
 2. ChatScanner
