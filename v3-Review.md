@@ -1,4 +1,25 @@
+# Contents
+
+Brief overview of v3 framework updates
+
+* [.Core v3+](#Core-v3)
+    * [Constructor Updates](#constructor-updates)
+    * [Debug Name Support](#debug-name-support)
+    * [Default Handlers Support](#default-handlers-support)
+    * [Delivery Service IBuildable Support](#delivery-service-ibuildable-support)
+* [.AdvancedMessages v3](#advancedMessages-v3)
+    * [Localized Button Labels](#Localized-Button-Labels)
+    * [Localized Text Messages](#Localized-Text-Messages)
+    * [Menus IEnumerable Support](#Menus-IEnumerable-Support)
+    * [Message Editing Rework](#Message-Editing-Rework)
+    * [Delivery Shortcuts](#Delivery-Shortcuts)
+* [PageNavs v2+](#PageNavs-v2)
+    * [Localized Pages](#Localized-Pages)
+    * [Formatting Localized Pages](#Formatting-Localized-Pages)
+
 # .Core v3+
+
+_[Back to contents](#Contents)_
 
 ## Constructor Updates
 
@@ -49,6 +70,8 @@ await update.Owner.DeliveryService.AnswerSenderAsync(inviteMessage, update);
 ```
 
 # .AdvancedMessages v3
+
+_[Back to contents](#Contents)_
 
 ## Localized Button Labels
 
@@ -147,6 +170,10 @@ await new LocalizedTextMessage("app.clickMeText").Edit(update).AnswerAsync(updat
 
 # PageNavs v2+
 
+_[Back to contents](#Contents)_
+
+## Localized Pages
+
 Instead of this:
 ```C#
 public MenuService GetMenuManager()
@@ -192,7 +219,7 @@ public MenuService GetMenuManager()
 "app.mainMenuPage": ...,
 ```
 
----
+## Formatting Localized Pages
 
 Furthermore if formatting required instead of this
 
