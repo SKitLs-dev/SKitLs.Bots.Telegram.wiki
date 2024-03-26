@@ -95,7 +95,7 @@ startMessage.Menu = startMenu;
 // You can use this
 var inviteMessage = new LocalizedTextMessage("app.clickMeText2")
 {
-    Menu = new InlineMenu(update.Owner, 1)
+    Menu = new InlineMenu(update.Owner, true, 1)
     {
         new LocalUrlButton("app.JoinUsLabel", $"https://github.com/SKitLs-dev/SKitLs.Bots.Telegram"),
         // Buttons...
@@ -103,7 +103,7 @@ var inviteMessage = new LocalizedTextMessage("app.clickMeText2")
 };
 ```
 
-## Message Editting Rework
+## Message Editing Rework
 
 ```C#
 // Instead of this
@@ -118,3 +118,90 @@ await update.Owner.DeliveryService.AnswerSenderAsync(new BuildEdit(localizedMess
 var localizedMessage = new LocalizedTextMessage("app.clickMeText").Edit(update);
 await update.Owner.DeliveryService.AnswerSenderAsync(localizedMessage, update);
 ```
+
+## Delivery Shortcuts
+```C#
+// Instead of this
+await new LocalizedTextMessage("app.clickMeText").Edit(update)
+await update.Owner.DeliveryService.AnswerSenderAsync(localizedMessage, update);
+
+// You can use this
+await new LocalizedTextMessage("app.clickMeText").Edit(update).AnswerAsync(update);
+```
+
+# PageNavs v3+
+
+```
+var mainMenu = new PageNavMenu() { ColumnsCount = 2 };
+var mainPage = new WidgetPage(MainPageId, u => LabelBuilder(MainPageId, u), PageBuilder(MainPageId), mainMenu);
+
+private static string LabelBuilder(string menuId, ISignedUpdate update) => update.Owner.ResolveBotString($"app.{menuId}Label");
+private static IOutputMessage PageBuilder(string menuId)
+{
+    var message = new OutputMessageText($"app.{menuId}")
+    {
+        ContentBuilder = async (m, u) => {
+            m.Text = u?.Owner.ResolveBotString(m.Text) ?? m.Text;
+            return await Task.FromResult(m);
+        }
+    };
+    return message;
+}
+
+LocalizedPage.LabelKeyMask = "app.{0}Label";
+LocalizedPage.PageKeyMask = "app.{0}Page";
+
+var mainMenu = new PageNavMenu() { ColumnsCount = 2 };
+var mainPage = new LocalizedPage(MainPageId, mainMenu)
+```
+
+
+var subPageMenu = new PageNavMenu();
+var subPage = new WidgetPage(SubPageId, u => LabelBuilder(SubPageId, u), SubPageBuilder(SubPageId), subPageMenu);
+
+        private static IOutputMessage SubPageBuilder(string menuId)
+        {
+            return new OutputMessageText($"app.{menuId}")
+            {
+                ContentBuilder = async (m, u) =>
+                {
+                    if (u is ISignedUpdate signed && u.ChatScanner.UsersManager is not null)
+                    {
+                        var user = (DefaultBotUser?)await u.ChatScanner.UsersManager.GetUserByIdAsync(signed.Sender.TelegramId) ?? new DefaultBotUser(0, false, "en", "Unnamed");
+                        m.Text = u?.Owner.ResolveBotString(m.Text, user.TelegramId.ToString()) ?? m.Text;
+                    }
+                    return await Task.FromResult(m);
+                }
+            };
+        }
+
+
+            var subPageMenu = new PageNavMenu();
+            var subPage = new DynamicLocalPage(SubPageId, SubCollector, null, subPageMenu);
+            async Task<string[]> SubCollector(IBotPage page, ISignedUpdate update)
+            {
+                var format = new List<string>();
+                if (update.ChatScanner.UsersManager is not null)
+                {
+                    var user = (DefaultBotUser?)await update.ChatScanner.UsersManager.GetUserByIdAsync(update.Sender.TelegramId) ?? new DefaultBotUser(0, false, "en", "Unnamed");
+                    format.Add(user.TelegramId.ToString());
+                }
+                return format.ToArray();
+            }
+```
+
+    public class LocalizedSubPage(string pageId, IPageMenu? menu = null) : LocalizedPage(pageId, menu)
+    {
+        public override async Task<string[]> ResolveBodyFormatParameters(ISignedUpdate update)
+        {
+            var format = new List<string>();
+            if (update.ChatScanner.UsersManager is not null)
+            {
+                var user = (DefaultBotUser?)await update.ChatScanner.UsersManager.GetUserByIdAsync(update.Sender.TelegramId) ?? new DefaultBotUser(0, false, "en", "Unnamed");
+                format.Add(user.TelegramId.ToString());
+            }
+            return format.ToArray();
+        }
+    }
+
+            var subPage = new LocalizedSubPage(SubPageId, subPageMenu);
