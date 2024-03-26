@@ -4,7 +4,10 @@ An essential core module that contains main architecture and logic that handles 
 
 # Contents
 * [Setup](#Setup)
+    * Package
+    * Localization Files
 * [Module Review](#module-review)
+* [Architecture](#Architecture)
 
 # Setup
 
@@ -20,7 +23,10 @@ dotnet add package SKitLs.Bots.Telegram.Core
 
 Get the required localization files from [the repository](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/tree/master/locals) and install them in the folder `/resources/locals`.
 
+_[Back to contents](#Contents)_
+
 # Module Review
+
 Updates casting and handling logic realized in a model of five-step funnel:
 1. BotManager
 2. ChatScanner
@@ -40,129 +46,12 @@ BotManager - the heart of your bot - does not have public constructor. Use BotBu
 
 The same process is applicable for ChatScanners, used for processing updates from chats, via their wizard constructor class `ChatDesigner`.
 
-# Quick Start
-Create a new Console Project and paste this syntax directly into your Program class:
-```C#
-static async Task Main(string[] args)
-{
-    // Update Handler for Message updates.
-    var privateMessages = new DefaultSignedMessageUpdateHandler();
-    // Update Handler for Text Message updates with a Commands Manager.
-    var privateTexts = new DefaultSignedMessageTextUpdateHandler
-    {
-        CommandsManager = new DefaultActionManager<SignedMessageTextUpdate>()
-    };
-    // Add Start command to manager
-    privateTexts.CommandsManager.AddSafely(StartCommand);
-    // Add Texts handler to Messages handler
-    privateMessages.TextMessageUpdateHandler = privateTexts;
-    
-    // Create new designer and use messages handler
-    ChatDesigner privates = ChatDesigner.NewDesigner()
-       .UseMessageHandler(privateMessages);
+_[Back to contents](#Contents)_
 
-    await BotBuilder.NewBuilder("YOUR_TOKEN")
-       .EnablePrivates(privates)
-       // If you wish, you can use same designer in other chats:
-       // .EnableGroups(privates)
-       .Build()
-       .Listen();
-}
-
-// Declare your BotAction as a command, that reacts on '/start'
-private static DefaultCommand StartCommand => new("start", Do_StartAsync);
-// An action that would be executed
-private static async Task Do_StartAsync(SignedMessageTextUpdate update)
-{
-   await update.Owner.DeliveryService.ReplyToSender("Hello, world!", update);
-}
-```
-From now and on your bot is ready for use.
-
-# Features
-## Settings
-You can explore bot settings via BotManager.Settings property and using BotBuilder.DebugSettings.
-
-## Localization
-All solution projects support mechanics of localization. They are nested in _*.external_ namespace and will be moved to a special stand-alone SKitLs project.
-
-With Localization Service you can do both: localize debugging process or bot's behavior.
-
-Localized strings are loaded from a specific directory (you can set it via `DebugSettings.UpdateLocalsPath(string)`) by the next pattern: all *.json files are collected and splitted into groups by their leading characters. Each group is put in accordance with some language by filename's first characters. After that file is parsed, unpacked and integrated in localization service.
-
-While creating your own files, you can name them as you want. The only rule is following next search pattern: `{lang}.*.json`.
-
-> **For example:** all the files _"en.data.json"_, _"en.admin.json"_, _"en.review.json"_, placed in localization directory, would be added to English 'EN' dictionary.
-
-To access Localiztor just resolve appropriate interface or use a shortcut:
-```C#
-myBotManager.ResolveService<ILocalizator>().DoAction();
-// or
-myBotManager.Localizator.DoAction();
-```
-
-## Exceptions
-Exception are based on `SKTgExcpetion` class and go with Localizator.
-
-Exceptions are marked as Internal, External or Inexternal by their origin type.
-1. Internal - thrown as a result of some internal processes. For example, some data was not defined.
-2. Inexternal  - thrown either by some internal processes or external actions.
-3. External - thrown as a result of some external actions. For example, user tried to add duplication.
-
-To simplify debugging process, `SKTgExcpetion` does not contain exception message, but carries a reference to its localization string.
-Exceptions' messages and captions are hosted in localization files.
-
-**For example**
-
-`en.core.json`
-```JSON
-{
-  "system.ExternalExcep": "This exception is marked as External. It means that it occurred because of external actions and code. Please make sure your code is safe.",
-  "system.InexternalExcep": "This exception can be both: Internal or External. Please make sure your code is safe. If you are sure it's ok - add an issue via GitHub.",
-  "system.InternalExcep": "This exception is marked as Internal. It means that it occurred because of internal library problems. Please save info about exception context and share it via GitHub.",
-
-  "exceptionCap.NullOwner": "Null Owner",
-  "exceptionMes.NullOwner": "Was not able to access an owner of a type {0}.",
-}
-```
-`NullOwnerException.cs`
-```C#
-public class NullOwnerException : SKTgException
-{
-    public Type SenderType { get; private set; }
-    public NullOwnerException(Type senderType) : base("NullOwner", SKTEOriginType.Inexternal, senderType.Name)
-    {
-        SenderType = senderType;
-    }
-}
-```
-Every exception is printed with help of `CustomLoggingExtension` extension class, so the code is:
-```C#
-if (exception is SKTgException sktg)
-{
-    errorMes += "SKitLs.Bots.Telegram Error\n";
-    errorMes += $"\n{Local(logger, sktg.CaptionLocalKey)}\n";
-    errorMes += $"{Local(logger, sktg.MessgeLocalKey, sktg.Format)}";
-
-    warn = sktg.OriginType switch
-    {
-      SKTEOriginType.Internal => Local(logger, "system.InternalExcep"),
-      SKTEOriginType.Inexternal => Local(logger, "system.InexternalExcep"),
-      SKTEOriginType.External => Local(logger, "system.ExternalExcep"),
-      _ => null,
-    };
-}
-```
-Thrown by ChatScanner NullOwnerException would have next output if settings language is 'EN':
-```
-Exception was thrown: SKitLs.Bots.Telegram Error
-
-Null Owner
-Was not able to access an owner of a type ChatScanner.
-This exception can be both: Internal or External. Please make sure your code is safe. If you are sure it's ok make - pull request via GitHub.
-```
+# Architecture
 
 ## Casted Updates
+
 ```C#
 namespace SKitLs.Bots.Telegram.Core.Model.UpdatesCasting;
 ```
@@ -173,16 +62,19 @@ For updates, that have a certain sender, an `ISignedUpdate : ICastedUpdate` inte
 
 At the moment only Message and Callback update classes are realized. Anyway any casted update can be realized directly in your project in the next way:
 
-> ```C#
-> public class SignedCallbackUpdate : CastedUpdate, ISignedUpdate
-> {
->      // Your properties go here...
-> }
-> ```
+```C#
+public class MyCustomUpdate : CastedUpdate, ISignedUpdate
+{
+     // Your properties go here...
+}
+```
 
 For more information check *"Custom Updates"* section in *"Applications"*.
 
-## Handling architecture
+_[Back to contents](#Contents)_
+
+## Handlers
+
 ```C#
 namespace SKitLs.Bots.Telegram.Core.Model;
 namespace SKitLs.Bots.Telegram.Core.Model.UpdateHandlers;
@@ -303,7 +195,100 @@ Though previous parts were focused on preparing incoming data for the work, four
 
 Probably, this funnel looks a bit scary and complex, but if are not interested in diving into library interior you are still able to use prewritten defaults in your project and only code Actions logic to launch your bot. Their functionality covers all the basic needs.
 
-You will find all the necessary information in _"Setup, usage and examples"_ paragraph.
+_[Back to contents](#Contents)_
+
+# Features
+
+## Settings
+
+You can explore bot settings via BotManager.Settings property and using BotBuilder.DebugSettings.
+
+## Localization
+All solution projects support mechanics of localization. They are nested in _*.external_ namespace and will be moved to a special stand-alone SKitLs project.
+
+With Localization Service you can do both: localize debugging process or bot's behavior.
+
+Localized strings are loaded from a specific directory (you can set it via `DebugSettings.UpdateLocalsPath(string)`) by the next pattern: all *.json files are collected and splitted into groups by their leading characters. Each group is put in accordance with some language by filename's first characters. After that file is parsed, unpacked and integrated in localization service.
+
+While creating your own files, you can name them as you want. The only rule is following next search pattern: `{lang}.*.json`.
+
+> **For example:** all the files _"en.data.json"_, _"en.admin.json"_, _"en.review.json"_, placed in localization directory, would be added to English 'EN' dictionary.
+
+To access Localiztor just resolve appropriate interface or use a shortcut:
+
+```C#
+myBotManager.ResolveService<ILocalizator>().DoAction();
+// or
+myBotManager.Localizator.DoAction();
+```
+
+## Exceptions
+
+Exception are based on `SKTgExcpetion` class and go with Localizator.
+
+Exceptions are marked as Internal, External or Inexternal by their origin type.
+1. Internal - thrown as a result of some internal processes. For example, some data was not defined.
+2. Inexternal  - thrown either by some internal processes or external actions.
+3. External - thrown as a result of some external actions. For example, user tried to add duplication.
+
+To simplify debugging process, `SKTgExcpetion` does not contain exception message, but carries a reference to its localization string.
+Exceptions' messages and captions are hosted in localization files.
+
+**For example**
+
+`en.core.json`
+```JSON
+{
+  "system.ExternalExcep": "This exception is marked as External. It means that it occurred because of external actions and code. Please make sure your code is safe.",
+  "system.InexternalExcep": "This exception can be both: Internal or External. Please make sure your code is safe. If you are sure it's ok - add an issue via GitHub.",
+  "system.InternalExcep": "This exception is marked as Internal. It means that it occurred because of internal library problems. Please save info about exception context and share it via GitHub.",
+
+  "exceptionCap.NullOwner": "Null Owner",
+  "exceptionMes.NullOwner": "Was not able to access an owner of a type {0}.",
+}
+```
+
+`NullOwnerException.cs`
+
+```C#
+public class NullOwnerException : SKTgException
+{
+    public Type SenderType { get; private set; }
+    public NullOwnerException(Type senderType) : base("NullOwner", SKTEOriginType.Inexternal, senderType.Name)
+    {
+        SenderType = senderType;
+    }
+}
+```
+
+Every exception is printed with help of `CustomLoggingExtension` extension class, so the code is:
+
+```C#
+if (exception is SKTgException sktg)
+{
+    errorMes += "SKitLs.Bots.Telegram Error\n";
+    errorMes += $"\n{Local(logger, sktg.CaptionLocalKey)}\n";
+    errorMes += $"{Local(logger, sktg.MessgeLocalKey, sktg.Format)}";
+
+    warn = sktg.OriginType switch
+    {
+      SKTEOriginType.Internal => Local(logger, "system.InternalExcep"),
+      SKTEOriginType.Inexternal => Local(logger, "system.InexternalExcep"),
+      SKTEOriginType.External => Local(logger, "system.ExternalExcep"),
+      _ => null,
+    };
+}
+```
+
+Thrown by ChatScanner NullOwnerException would have next output if settings language is 'EN':
+
+```
+Exception was thrown: SKitLs.Bots.Telegram Error
+
+Null Owner
+Was not able to access an owner of a type ChatScanner.
+This exception can be both: Internal or External. Please make sure your code is safe. If you are sure it's ok make - pull request via GitHub.
+```
 
 ## Owning
 ```C#
