@@ -2,7 +2,6 @@ _Please note: the entire project is carried out by one person. Some examples may
 
 # Contents
 * [Create new bot](#Create-new-bot)
-* [BotBuilder Methods](#BotBuilder-Methods)
 * [Using Applicants](#Using-Applicants)
 
 # Create new bot
@@ -45,25 +44,6 @@ More info about `BotBuilder` and available methods [here](https://github.com/SKi
 _Last review: .Core v3.1.1_
 _[Back to contents](#Contents)_
 
-# `BotBuilder` Methods
-
-| Method      | Description |
-| ----------- | ----------- |
-| `NewBuilder(string)`                            | Initializes a new instance with the provided token. |
-| `EnableChatsType(ChatType, ChatDesigner?)`\*    | Enables update handling for specific chat types. Utilizes the `ChatScanner` from the provided ChatDesigner. |
-| `CustomDelivery(IDeliveryService)   `           | Updates the delivery service. Can be utilized with a custom service or the Advanced one from the [.AdvancedMessages](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-AdvancedMessages) module. |
-| `AddService<T>(T)`                              | Adds a custom [service](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#Services). |
-| `AddInterceptor(IUpdateInterceptor)`            | Adds a custom [interceptor](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#Interceptors). |
-| `Build(string?)`                                | Creates a `BotManager`, optionally assigning a debug name from the parameter. |
-
-\* Available shortcuts:
-* EnablePrivates(ChatDesigner?)
-* EnableGroups(ChatDesigner?)
-* EnableSupergroups(ChatDesigner?)
-* EnableChannels(ChatDesigner?) 
-
-_Last review: .Core v3.1.1_
-_[Back to contents](#Contents)_
 
 # Using Applicants
 
