@@ -197,6 +197,18 @@ Probably, this funnel looks a bit scary and complex, but if are not interested i
 
 _[Back to contents](#Contents)_
 
+# Services
+
+_WIP_
+
+_[Back to contents](#Contents)_
+
+# Interceptors
+
+_WIP_
+
+_[Back to contents](#Contents)_
+
 # Features
 
 ## Settings
