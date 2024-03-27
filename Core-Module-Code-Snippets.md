@@ -2,6 +2,10 @@ _Please note: the entire project is carried out by one person. Some examples may
 
 # Contents
 * [Create new bot](#Create-new-bot)
+* [Add Actions](#Add-Actions)
+    * [Bot Command](#Bot-Command)
+    * [Callback](#Callback)
+* [Send Message](#Send-Message)
 * [Using Applicants](#Using-Applicants)
 
 # Create new bot
@@ -44,6 +48,81 @@ More info about `BotBuilder` and available methods [here](https://github.com/SKi
 _Last review: .Core v3.1.1_
 _[Back to contents](#Contents)_
 
+# Add Actions
+
+According to [architecture](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#General) `IBotAction` serves as the endpoint for received updates. Here are examples of default actions available.
+
+If you require passing any data via action data, please refer to the link _(TODO: add refer)_.
+
+## Bot Command
+
+```C#
+public static DefaultCommand StartCommand { get; } = new("start", Do_StartAsync);
+private static async Task Do_StartAsync(SignedMessageTextUpdate update)
+{
+    // ...
+}
+```
+
+## Callback
+
+```C#
+public static DefaultCallback ClickMeCallback { get; } = new("ClickMeData", "Click Me Visible Text", Do_ClickMeAsync);
+private static async Task Do_ClickMeAsync(SignedCallbackUpdate update)
+{
+    // ...
+}
+```
+
+_Last review: .Core v3.1.1_
+_[Back to contents](#Contents)_
+
+# Coding Actions
+
+## General
+
+When `IBotAction` body defined, main question is: what can I do?
+
+Through the received `ICastedUpdated` you can access both: framework facilities and API methods.
+
+`BotManager` and `ICastedUpdate` _(TODO: add refer)_ should cover all your needs, however if you need more fine-tuning or working with the API, you can access the [`Telegram.Bot`](https://github.com/TelegramBots/Telegram.Bot) project's classes (`Update` and `ITelegramBotClient`).
+
+```C#
+private static async Task Do_StartAsync(SignedMessageTextUpdate update)
+{
+    Update original = update.OriginalSource;
+    BotManager owner = update.Owner;
+    ITelegramBotClient bot = update.Owner.Bot;
+}
+```
+
+## Sending Message
+
+Send a text message to the chat using its ID via bot instance or `IDeliveryService` _(TODO: add refer)_. Please note that this example based on: Telegram users' IDs are equivalent to their chat IDs.
+
+```C#
+// Using ITelegramBotClient
+await update.Owner.Bot.SendTextMessageAsync(update.Sender.TelegramId, "Hello World!");
+
+// Using IDeliveryService
+await update.Owner.DeliveryService.SendMessageToChatAsync(update.Sender.TelegramId, "Hello World!");
+```
+
+If you need to send a message to the same chat, then instead of explicitly declaring the ID (`update.Sender.TelegramId`), you can use `.AnswerSenderAsync(..., ISignedUpdate)` method.
+
+Also, the basic functionality provides the ability to create a message class (TelegramTextMessage _(TODO: add refer)_). This functionality is greatly expanded by the [.AdvancedMessages](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-AdvancedMessages) module (WIP, temporarily refer to [v3 Review](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/v3-Review#advancedMessages-v3)).
+
+```C#
+var message = new TelegramTextMessage("Hello World Message!")
+{
+    AllowSendingWithoutReply = true,
+    ReplyToMessageId = update.TriggerMessageId,
+};
+await update.Owner.DeliveryService.AnswerSenderAsync(message, update);
+```
+
+_Last review: .Core v3.1.1_
+_[Back to contents](#Contents)_
 
 # Using Applicants
 
