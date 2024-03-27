@@ -9,6 +9,8 @@ _Please note: the entire project is carried out by one person. Some examples may
 
 To review the architecture of handlers (`SignedMessageBaseHandler`), managers (`LinearActionManager`), and updates, visit [this link](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#Module-Review).
 
+More info about `BotBuilder` and available methods [here](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core/_edit#BotBuilder-and-ChatDesigner).
+
 ```C#
         static async Task Main(string[] args)
         {
