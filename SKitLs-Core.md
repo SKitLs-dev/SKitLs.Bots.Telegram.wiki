@@ -7,6 +7,8 @@ An essential core module that contains main architecture and logic that handles 
     * Package
     * Localization Files
 * [Module Review](#module-review)
+    * [General](#General)
+    * [BotBuilder & ChatDesigner](#BotBuilder-and-ChatDesigner)
 * [Architecture](#Architecture)
 * [Services](#Services)
 * [Interceptors](#Interceptors)
@@ -29,6 +31,8 @@ _[Back to contents](#Contents)_
 
 # Module Review
 
+## General
+
 Updates casting and handling logic realized in a model of five-step funnel:
 1. BotManager
 2. ChatScanner
@@ -38,13 +42,32 @@ Updates casting and handling logic realized in a model of five-step funnel:
 
 If you would like to dive in in this architecture, see [Handling architecture](#handling-architecture) section.
 
+## BotBuilder and ChatDesigner
+
 To use project's facilities use `BotBuilder` and `ChatDesigner` classes. See [Functions and examples](#functions-and-examples) for more info. These two classes are wizard constructors for `BotManager` and `ChatScanner` classes, which are two basic ones.
 
-BotManager - the heart of your bot - does not have public constructor. Use BotBuilder wizard constructor class instead.
+BotManager - the heart of your bot - does not have public constructor. Use `BotBuilder` wizard constructor class instead.
 1. Just raise static `BotBuilder.NewBuilder()` function to create a new Builder and explore its functionality.
 2. Via BotBuilder you can design your BotManager for your needs, using closed, safe functions.
 3. After you have set up all interior you can get your constructed BotManager with a `BotBuilder.Build()` function.
 4. To activate your bot use `BotManager.Listen()` function.
+
+`BotBuilder` Methods _(Last review: .Core v3.1.1)_
+
+| Method      | Description |
+| ----------- | ----------- |
+| `NewBuilder(string)`                            | Initializes a new instance with the provided token. |
+| `EnableChatsType(ChatType, ChatDesigner?)`\*    | Enables update handling for specific chat types. Utilizes the `ChatScanner` from the provided ChatDesigner. |
+| `CustomDelivery(IDeliveryService)   `           | Updates the delivery service. Can be utilized with a custom service or the Advanced one from the [.AdvancedMessages](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-AdvancedMessages) module. |
+| `AddService<T>(T)`                              | Adds a custom [service](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#Services). |
+| `AddInterceptor(IUpdateInterceptor)`            | Adds a custom [interceptor](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#Interceptors). |
+| `Build(string?)`                                | Creates a `BotManager`, optionally assigning a debug name from the parameter. |
+
+\* Available shortcuts:
+* EnablePrivates(ChatDesigner?)
+* EnableGroups(ChatDesigner?)
+* EnableSupergroups(ChatDesigner?)
+* EnableChannels(ChatDesigner?) 
 
 The same process is applicable for ChatScanners, used for processing updates from chats, via their wizard constructor class `ChatDesigner`.
 
