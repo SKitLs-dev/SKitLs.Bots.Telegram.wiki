@@ -8,6 +8,8 @@ An essential core module that contains main architecture and logic that handles 
     * Localization Files
 * [Module Review](#module-review)
 * [Architecture](#Architecture)
+* [Services](#Services)
+* [Interceptors](#Interceptors)
 
 # Setup
 
