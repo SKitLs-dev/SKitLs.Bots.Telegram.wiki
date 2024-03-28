@@ -8,6 +8,9 @@ _Please note: the entire project is carried out by one person. Some examples may
 * [Coding Actions](#Coding-Actions)
     * [General](#General)
     * [Sending Messages](#Sending-Messages)
+        * [Strings](#Strings)
+        * [Message class](#Message-class)
+        * [Localized Messages](#Localized-Messages)
     * [Calling Services](#Calling-Services)
 * [Create Services](#Create-Services)
 * [Using Applicants](#Using-Applicants)
@@ -103,6 +106,8 @@ private static async Task Do_StartAsync(SignedMessageTextUpdate update)
 
 ## Sending Messages
 
+### Strings
+
 Send a text message to the chat using its ID via bot instance or `IDeliveryService` _(TODO: add refer)_. Please note that this example based on: Telegram users' IDs are equivalent to their chat IDs.
 
 ```C#
@@ -118,6 +123,8 @@ private static async Task Do_ActionAsync(SignedMessageTextUpdate update)
 
 If you need to send a message to the same chat, then instead of explicitly declaring the ID (`update.Sender.TelegramId`), you can use `.AnswerSenderAsync(..., ISignedUpdate)` method.
 
+### Message class
+
 Also, the basic functionality provides the ability to create a message class (TelegramTextMessage _(TODO: add refer)_). This functionality is greatly expanded by the [.AdvancedMessages](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-AdvancedMessages) module (WIP, temporarily refer to [v3 Review](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/v3-Review#advancedMessages-v3)).
 
 ```C#
@@ -129,6 +136,27 @@ private static async Task Do_ActionAsync(SignedMessageTextUpdate update)
         ReplyToMessageId = update.TriggerMessageId,
     };
     await update.Owner.DeliveryService.AnswerSenderAsync(message, update);
+}
+```
+
+### Localized Messages
+
+If are developing multi-lingual bot interface you can use [localizations](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#Localization).
+
+```C#
+private static async Task Do_ActionAsync(SignedMessageTextUpdate update)
+{
+    var messageText = update.Owner.ResolveBotString("app.startUp");
+    var message = new TelegramTextMessage(messageText);
+    await update.Owner.DeliveryService.AnswerSenderAsync(message, update);
+}
+```
+
+Ensuring you have declared "app.startUp" string in your localization pack:
+
+```JSON
+{
+  "app.startUp": "..."
 }
 ```
 
