@@ -369,6 +369,8 @@ private string GetCommandTextM(string command) => command[1..];
 
 ### Debug Settings
 
+You can read about localiztions [below](#Localization)
+
 | Type               | Member            | Default Value                                | Description
 | ------------------ | ----------------- | -------------------------------------------- | ---------------
 | `LangKey`          | DebugLanguage     | `LangKey.EN`                                 | Determines the language used in debug output.
@@ -380,24 +382,49 @@ private string GetCommandTextM(string command) => command[1..];
 
 \* Updates logged in `BotManager.SubDelegateUpdate()`. Exceptions handled by `BotManager.HandleErrorAsync()`.
 
+| Method                           | Description
+| -------------------------------- | ---------------
+| UpdateLocalsPath(string)         | Sets a custom path for debug localization.
+| UpdateLocalsSystem(ILocalizator) | Sets a custom debug localization service (`Localizator`).
+| UpdateLogger(ILocalizedLogger)   | Sets a custom debug logger (`LocalLogger`).
+
 _[Back to Features](#Features)_
 
 ## Localization
 
-With Localization Service you can do both: localize debugging process or bot's behavior.
+With Localization Service you can do both: localize debugging process or bot's behavior. Localized strings are loaded from a specific directory, `"resources/locals"` by default. It can be updated in Debug or Bot [Settings](#Settings).
 
-Localized strings are loaded from a specific directory (you can set it via `DebugSettings.UpdateLocalsPath(string)`) by the next pattern: all *.json files are collected and splitted into groups by their leading characters. Each group is put in accordance with some language by filename's first characters. After that file is parsed, unpacked and integrated in localization service.
+JSON files stored in this directory should match next pattern: `{lang}.{name}.json` where:
+* 'lang' is an [IETF laguage tag](https://en.wikipedia.org/wiki/IETF_language_tag) (work in progress, see [Localizations project](https://github.com/SKitLs-dev/SKitLs.Utils.Localizations))
+* 'name' is a readable filename
 
-While creating your own files, you can name them as you want. The only rule is following next search pattern: `{lang}.*.json`.
+Here is an example of a JSON language pack:
 
-> **For example:** all the files _"en.data.json"_, _"en.admin.json"_, _"en.review.json"_, placed in localization directory, would be added to English 'EN' dictionary.
+en.app.json
+```JSON
+{
+  "app.startUp": "Hello world!\n\nOpen menu: {0}."
+}
+```
 
-To access Localiztor just resolve appropriate interface or use a shortcut:
+ru.app.json
+```JSON
+{
+  "app.startUp": "Hello world!\n\nОткрыть меню: {0}."
+}
+```
+
+Then you can resolve it via BotManager methods: 
 
 ```C#
-myBotManager.ResolveService<ILocalizator>().DoAction();
-// or
-myBotManager.Localizator.DoAction();
+public sealed class BotManager
+{
+    // Resolves string, using BotManager.Localizator
+    string? ResolveBotString(string key, params string?[] format);
+
+    // Resolves string, using DebugSettings.Localizator
+    string ResolveDebugString(string key, params string?[] format);
+}
 ```
 
 ## Exceptions
