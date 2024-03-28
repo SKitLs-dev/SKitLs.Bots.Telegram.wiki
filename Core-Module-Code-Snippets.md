@@ -18,7 +18,7 @@ _Please note: the entire project is carried out by one person. Some examples may
 
 # Create new bot
 
-To review the architecture of handlers (`SignedMessageBaseHandler`), managers (`LinearActionManager`), and updates, visit [this link](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#Module-Review).
+To review the architecture of handlers (`IUpdateHandlerBase<TUpdate>`), managers (`LinearActionManager`), and updates, visit [this link](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#Module-Review).
 
 More info about `BotBuilder` and available methods [here](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core/_edit#BotBuilder-and-ChatDesigner).
 
@@ -58,9 +58,9 @@ _[Back to contents](#Contents)_
 
 # Add Actions
 
-According to [architecture](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#General) `IBotAction` serves as the endpoint for received updates. Here are examples of default actions available.
+According to [architecture](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#General) [`IBotAction`](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#Bot-Actions) serves as the endpoint for received updates. Here are examples of default actions available.
 
-If you require passing any data via action data, please refer to the link _(TODO: add refer)_.
+If you require passing any data via action data, please refer to the link _(TODO: add refer ArgedInteractions)_.
 
 ## Bot Command
 
