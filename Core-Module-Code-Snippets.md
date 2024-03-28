@@ -11,6 +11,7 @@ _Please note: the entire project is carried out by one person. Some examples may
     * [Calling Services](#Calling-Services)
 * [Create Services](#Create-Services)
 * [Using Applicants](#Using-Applicants)
+* [Users Manager](#Users-Manager)
 
 # Create new bot
 
@@ -256,6 +257,40 @@ var bot = BotBuilder.NewBuilder("your_api_key")
     .EnablePrivates(privates)
     .AddService<IPaymentsService>(new PaymentsService())
     .Build();
+```
+
+_Last review: .Core v3.1.1_
+_[Back to contents](#Contents)_
+
+# Users Manager
+
+To enable UsersManager in your project write custom `UsersManager` class, implementing `IUsersManager`. UM is used to collect and store user data during runtime (for ex. to save user state _(TODO: add refer)_)
+
+```C#
+    internal class UsersManager : IUsersManager
+    {
+        public UserDataChanged<IBotUser>? SignedUpdateHandled { get; set; }
+
+        private readonly List<DefaultBotUser> _users = [];
+
+        public async Task<bool> CheckIfRegisteredAsync(long telegramId) => await GetUserByIdAsync(telegramId) is not null;
+
+        public async Task<IBotUser?> GetUserByIdAsync(long telegramId) => await Task.FromResult(_users.Find(x => x.TelegramId == telegramId));
+
+        public async Task<IBotUser?> RegisterNewUserAsync(ICastedUpdate update)
+        {
+            var user = TelegramHelper.GetSender(update.OriginalSource, this)!;
+            var @new = new DefaultBotUser(user.Id, user.IsPremium.GetValueOrDefault(), user.LanguageCode ?? "en", user.FirstName);
+            _users.Add(@new);
+            return await Task.FromResult(@new);
+        }
+    }
+```
+
+```C#
+ChatDesigner privates = ChatDesigner.NewDesigner()
+    .UseUsersManager(usersManager)
+    // ...
 ```
 
 _Last review: .Core v3.1.1_
