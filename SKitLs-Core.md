@@ -24,6 +24,19 @@ An essential core module that contains main architecture and logic that handles 
 * [Users Management](#Users-Management)
 * [Featues](#Features)
     * [Settings](#Settings)
+
+# Brief
+
+The core task undertaken by this module is the transformation of nullable data received from the server and processed into corresponding nullable C# classes by the [Telegram.Bot library](https://github.com/TelegramBots/Telegram.Bot) to the custom SKitLs library classes. In essence, the Core module progressively assembles a strictly typed `: ICastedUpdate` update, to deliver all the provided data to the final execution method.
+
+At present, the library supports two of the most common types of updates: text messages and callbacks, represented as `SignedCallbackUpdate` and `AnonymMessageTextUpdate`, respectively.
+
+**Note:** For signed updates, which can be used to identify the user sending the update, the library provides a separate interpretation for each Anonym update, inheriting from `ISignedUpdate : ICastedUpdate` and extending the signature to match `IBotUser`.
+
+To identify users in an internal database, the `IUsersManager` interface is employed. Each `ChatScanner` can define its own `IUserManager`.
+
+In cases where there is no built-in database for user storage, the `GetDefaultBotUser` function can be used to create a temporary user instance on the fly. However, this method is not suitable if you need to store any intermediate data associated with users between updates.
+
 # Setup
 
 ## Download Package
@@ -308,7 +321,7 @@ Some additional interfaces are also declared to help define a certain groups of 
 * `IMessageTriggered` represents an update that is associated with some messages (ex. Callback or Message Received).
     * `public int TriggerMessageId { get; }`
 
-Creating your own typed ICastedUpdate is described in [Applicants > Custom Updates](#Custom-Updates).
+Creating your own typed ICastedUpdate is described in [Applicants > Custom Updates](#Custom-Updates) _(TODO)_.
 
 _[Back to contents](#Contents)_
 
@@ -331,6 +344,8 @@ _[Back to contents](#Contents)_
 _[Back to contents](#Contents)_
 
 # Users Management
+
+> In cases where there is no built-in database for user storage, the `GetDefaultBotUser` function can be used to create a temporary user instance on the fly. However, this method is not suitable if you need to store any intermediate data associated with users between updates.
 
 By default your bot would not collect and save any data about users. Necessary data would be created during runtime based on incoming update to handle it and all the resources would be released as soon as update is handled.
 
