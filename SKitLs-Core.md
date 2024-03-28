@@ -51,11 +51,11 @@ Updates casting and handling logic realized in a model of five-step funnel:
 4. IActionManager<T>
 5. IBotAction<T>
 
-If you would like to dive in in this architecture, see [Handling architecture](#handling-architecture) section.
+If you would like to dive in this architecture, see the [Architecture](#Architecture) section.
 
 ## BotBuilder and ChatDesigner
 
-To use project's facilities use `BotBuilder` and `ChatDesigner` classes. See [Functions and examples](#functions-and-examples) for more info. These two classes are wizard constructors for `BotManager` and `ChatScanner` classes, which are two basic ones.
+To use project's facilities use `BotBuilder` and `ChatDesigner` classes. See [Code Snippets](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/Core-Module-Code-Snippets) for more info. These two classes are wizard constructors for `BotManager` and `ChatScanner` classes, which are two basic ones.
 
 BotManager - the heart of your bot - does not have public constructor. Use `BotBuilder` wizard constructor class instead.
 1. Just raise static `BotBuilder.NewBuilder()` function to create a new Builder and explore its functionality.
