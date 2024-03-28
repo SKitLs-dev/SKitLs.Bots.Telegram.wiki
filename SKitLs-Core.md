@@ -4,12 +4,17 @@ An essential core module that contains main architecture and logic that handles 
 
 # Contents
 * [Setup](#Setup)
-    * Package
-    * Localization Files
+    * [Package](#Download-Package)
+    * [Localization Files](#Download-Locals)
 * [Module Review](#module-review)
     * [General](#General)
     * [BotBuilder & ChatDesigner](#BotBuilder-and-ChatDesigner)
 * [Architecture](#Architecture)
+    * [Bot Manager](#Bot-Manager)
+        * [Telegram.Bot ITelegramBotClient](#TelegramBot-ITelegramBotClient)
+        * [Services Container](#Services-Container)
+    * [Chat Scanner](#Chat-Scanner)
+    * [Update Handlers](#Update-Handlers)
 * [Services](#Services)
 * [Interceptors](#Interceptors)
 
@@ -155,9 +160,13 @@ Chat Scanner consists of several Update Handlers. Each Update Handler only works
 
 | Modif   | Type                       | Element                                | Description
 | ------- | -------------------------- | -------------------------------------- | ---------------
-| public  | ChatType                   | ChatType
-public IUsersManager? UsersManager
-public Func<long, IBotUser> GetDefaultBotUser
+| public  | ChatType                   | ChatType                               | Determines Chat Type that this scanner works with.
+| public  | IUsersManager?             | [UsersManager](#Users-Management)      | Determines UsersManager.
+| public  | Func<long, IBotUser>       | [GetDefaultBotUser](#Users-Management) | Alternative to User Manager.
+| public  | IUpdateHandlerBase<T>\*    | [CallbackHandler](#Update-Handlers)    | Specific handlers used to handle updates of a type `T : ICastedUpdate`.
+
+\* Better to see [ChatScanner source code](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/blob/master/SKitLs.Bots.Telegram.Core/Model/ChatScanner.cs).
+_Would be updated in further versions (Generic Dictionary<UpdateType, Handler>)._
 
 _[Back to architecture](#Architecture)_
 
@@ -296,6 +305,12 @@ _WIP_
 _[Back to contents](#Contents)_
 
 # Interceptors
+
+_WIP_
+
+_[Back to contents](#Contents)_
+
+# Users Management
 
 _WIP_
 
