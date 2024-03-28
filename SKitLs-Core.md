@@ -15,9 +15,15 @@ An essential core module that contains main architecture and logic that handles 
         * [Services Container](#Services-Container)
     * [Chat Scanner](#Chat-Scanner)
     * [Update Handlers](#Update-Handlers)
-* [Services](#Services)
+    * [Updates and Actions Management](#Updates-and-Actions-Management)
+    * [Bot Actions](#Bot-Actions)
+* [Casted Updates](#Casted-Updates)
 * [Interceptors](#Interceptors)
-
+* [Services](#Services)
+    * [Delivery Service](#Delivery-Service)
+* [Users Management](#Users-Management)
+* [Featues](#Features)
+    * [Settings](#Settings)
 # Setup
 
 ## Download Package
@@ -110,8 +116,10 @@ Overall there are five-level funnel of processing server updates.
 1. [Step one: Bot Manager](#Bot-Manager).
 2. [Step two: Chat Scanning](#Chat-Scanner)
 3. [Step three: Handling Updates](#Update-Handlers)
-4. 
-5. 
+4. [Step four: Management](#Updates-and-Actions-Management)
+5. [Final step: Actions](#Bot-Actions)
+
+[Architecture Sum up](#Architecture-Sum-up)
 
 ## Bot Manager
 
@@ -144,11 +152,11 @@ Services container is a private one property. Use following `BotManager` methods
 * Get: `public T ResolveService<T>()`
 
 Furthermore, BotManager contains some pre-set services, necessary for the work such as:
-* Localiztor for getting localized strings (see: _(TODO: add ref)_)
+* [Localiztor](#Localization) for getting localized strings (see: _(TODO: add ref)_)
 * [DeliveryService](#Delivery-Service) for converting SKitLs messages to API ones via declared interfaces (see: _(TODO: add ref)_)
 * Some others
 
-_[Back to architecture](#Architecture)_
+_[Back to Architecture](#Architecture)_
 
 ## Chat Scanner
 
@@ -158,143 +166,155 @@ Each ChatType needs its own ChatScanner. But one ChatScanner can be subscribed f
 
 Chat Scanner consists of several Update Handlers. Each Update Handler only works with its own update type (`TUpdate : ICastedUpdate`). 
 
-| Modif   | Type                       | Element                                | Description
-| ------- | -------------------------- | -------------------------------------- | ---------------
-| public  | ChatType                   | ChatType                               | Determines Chat Type that this scanner works with.
-| public  | IUsersManager?             | [UsersManager](#Users-Management)      | Determines UsersManager.
-| public  | Func<long, IBotUser>       | [GetDefaultBotUser](#Users-Management) | Alternative to User Manager.
-| public  | IUpdateHandlerBase<T>\*    | [CallbackHandler](#Update-Handlers)    | Specific handlers used to handle updates of a type `T : ICastedUpdate`.
+| Modif   | Type                         | Member                                 | Description
+| ------- | ---------------------------- | -------------------------------------- | ---------------
+| public  | `ChatType`                   | ChatType                               | Determines Chat Type that this scanner works with.
+| public  | `IUsersManager?`             | [UsersManager](#Users-Management)      | Determines UsersManager.
+| public  | `Func<long, IBotUser>`       | [GetDefaultBotUser](#Users-Management) | Alternative to User Manager.
+| public  | `IUpdateHandlerBase<X>`\*    | [XHandler](#Update-Handlers)    | Specific handlers used to handle updates of a type `X : ICastedUpdate`.
 
 \* Better to see [ChatScanner source code](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/blob/master/SKitLs.Bots.Telegram.Core/Model/ChatScanner.cs).
 _Would be updated in further versions (Generic Dictionary<UpdateType, Handler>)._
 
-_[Back to architecture](#Architecture)_
+_[Back to Architecture](#Architecture)_
 
 ## Update Handlers
 
-   Update Handlers are realized via some default classes (ex: `DefaultCallbackHandler`), derived from `IUpdateHandlerBase<TUpdate>` where `TUpate` is a type of handling update (ex: `DefaultCallbackHandler : IUpdateHandlerBase<SignedCallbackUpdate>`).
+Update Handlers are realized via `IUpdateHandlerBase` and `IUpdateHandlerBase<TUpdate>`.
+
+| Modif   | Method                                      | Description
+| :-----: | ------------------------------------------- | ---------------
+| | `IUpdateHandlerBase`
+| public  | Task HandleUpdateAsync(ICastedUpdate, IBotUser?) | Asynchronously handles an incoming update.
+| | `IUpdateHandlerBase<TUpdate>`
+| public  | TUpdate CastUpdate(ICastedUpdate, IBotUser?);    | Casts an incoming [ICastedUpdate](#Casted-Updates) __ to the specified TUpdate.
+| public  | Task HandleUpdateAsync(TUpdate);                 | Asynchronously handles custom TUpdate.
+
+Default classes derived from `IUpdateHandlerBase<TUpdate>` can be found [here](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/tree/master/SKitLs.Bots.Telegram.Core/UpdateHandlers/Defaults).
+
+> Note: **Not all updates and handlers are currently implemented.**
+> 
+> Callback and Message updates are realized by default, but some other Update Handlers do not determine specific update type.
+> You should be more patient, assigning these handlers and overriding handlers interior.
+>
+> ```C#
+> public class ChatScanner
+> {
+>       public IUpdateHandlerBase<CastedUpdate>? ChatJoinRequestHandler { get; set; }
+> }
+> ```
+
+Update Handlers are final step of a global 'casting and handling' logic. At this moment updates are finally casted to specified `ICatedUpdate` types such as `SignedCallbackUpdate` and prepared to be passed to next steps.
+
+_[Back to Architecture](#Architecture)_
+
+## Updates and Actions Management
+
+Since an update was finally prepared in a certain Update Handler it could be sent to an Action Manager (`IActionManager<TUpdate>`).
+
+Action Managers can be added to your custom Update Handler class. Default Update Handlers contains `IActionManager<TUpdate>` properties.
    
-   To sum up, each Update Handler is able to process updates of a certain `TUpdate` type and only from certain chats, depending on `ChatScanner` settings.
-
-   > Note: Callback and Message updates are realized by default, but other Update Handlers looks like
-   >```C#
-   > public class ChatScanner
-   > {
-   >       public IUpdateHandlerBase<CastedUpdate>? ChatJoinRequestHandler { get; set; }
-   > }
-   >```
-   > which means that you should be more patient, assigning these handlers and overriding handlers interior.
-   > 
-   > _This thing would be updated in future versions by adding all possible strongly typed casted updates._
-
-   Update Handlers are final step of a global 'casting and handling' logic. At this moment updates are finally casted to specified `ICatedUpdate` types such as `SignedCallbackUpdate` and prepared to be passed to next steps.
-
----
-
-Overall this three steps can be presented as a fork or a tree, where step by step raw server update is being unpacked and simplified. In that form they are ready to raise a certain action, declared by end-user.
-
-![Bots Telegram Architecture inf](https://github.com/Sargeras02/SKitLs.Bots.Telegram/assets/38318884/1e4fb01b-ba05-45d1-aa23-545f6e431fc2)
-
-Though previous parts were focused on preparing incoming data for the work, fourth and fifth parts were created to make the process of programming more like an art rather than a routine. They include: Actions and Action Managers.
-
----
-
-4. **Step four: Management.**
-
-   Since an update was finally prepared in a certain Update Handler it could be sent to an Action Manager.
-
-   Action Managers can be added to your custom Update Handler class. Default Update Handlers contains `IActionManager<TUpdate>` properties (`IActionManager<TUpdate> where TUpdate : ICastedUpdate`).
-   
-   ```C#
-   public class DefaultSignedMessageTextUpdateHandler : IUpdateHandlerBase<SignedMessageTextUpdate>
-   {
-         public IActionManager<SignedMessageTextUpdate> CommandsManager { get; set; }
-         public IActionManager<SignedMessageTextUpdate> TextInputManager { get; set; }
-   }
-   ```
-   
-   `IActionManager<TUpdate>` can be realized via `DefaultActionManager<TUpdate> : ILinearActionManager<TUpdate> where TUpdate : ICastedUpdate` by default.
-
-   Default Action Managers are designed as **a collection of Actions** (see: _"Step Five"_), which are able to work with update of a type `TUpdate`. Manager can check an update and pass it to one or several valid Actions (validated by specified Action's checkers).
-   
-   ```C#
-   public async Task ManageUpdateAsync(TUpdate update)
-   {
-      foreach (IBotAction<TUpdate> callback in Actions)
-         if (callback.ShouldBeExecutedOn(update))
-         {
-            await callback.Action(update);
-            // break;
-         }
-   }
-   ```
-   
-   > **For example:** manager contains Сommand-Actions _'/start'_, _'/reset'_ and _'/rebuild'_. An incoming update is a Message Text with _**'/re'**_ content.
-   > 
-   > If Action's checker is 'Equality' (ex. `update.Text == action.ActionBase`) then none of Actions will be executed.
-   >
-   > But in case Action's checker is 'StartsWith' (ex. `action.ActionBase.StartsWith(update.Text)`), _'/**re**set'_ and _'/**re**build'_ commands will be executed.
-  
-5. **Final step: Actions.**
-
-   Actions are used to make two things together: an action that should be **executed** and a rule **when** it should be to. This principle is illustrated in the previous example.
-
-   All actions are derived from `IBotAction<TUpdate> : IBotAction where TUpdate : ICastedUpdate`, where `TUpdate` is an update this action should react on.
-
-   > **For example:** callback action should react only on callback updates. So its realization is:
-   > 
-   > `DefaultCallback : DefaultBotAction<SignedCallbackUpdate>`
-
-   Some defaults are `DefaultCallback` or `DefaultCommand`. But across the solution you can find such actions as
-   ```C#
-   public class BotArgCommand<TArg> : DefaultCommand, IArgedAction<TArg, SignedMessageTextUpdate> where TArg : notnull, new() { }
-   public abstract class DefaultProcessBase : IBotProcess, IStatefulIntegratable<SignedMessageTextUpdate>, IBotAction<SignedMessageTextUpdate> { }
-   ```
-   Though they contain more complex logic, Action Managers are still able to handle them properly.
-
----
-
-Probably, this funnel looks a bit scary and complex, but if are not interested in diving into library interior you are still able to use prewritten defaults in your project and only code Actions logic to launch your bot. Their functionality covers all the basic needs.
-
-## Casted Updates
-
 ```C#
-namespace SKitLs.Bots.Telegram.Core.Model.UpdatesCasting;
-```
-
-All the casted updates are implemented from `ICastedUpdate` interface that describes main information about an update.
-
-For updates, that have a certain sender, an `ISignedUpdate : ICastedUpdate` interface is declared. 
-
-At the moment only Message and Callback update classes are realized. Anyway any casted update can be realized directly in your project in the next way:
-
-```C#
-public class MyCustomUpdate : CastedUpdate, ISignedUpdate
+public class DefaultSignedMessageTextUpdateHandler : IUpdateHandlerBase<SignedMessageTextUpdate>
 {
-     // Your properties go here...
+    public IActionManager<SignedMessageTextUpdate> CommandsManager { get; set; }
+    public IActionManager<SignedMessageTextUpdate> TextInputManager { get; set; }
 }
 ```
 
-For more information check *"Custom Updates"* section in *"Applications"*.
+Default implementation is `LinearActionManager<TUpdate>`. As the name suggests, this manager linearly scans the [IBotActions](#Bot-Actions) stored in it and transmits the incoming update to one or more of them (depending on the `bool OnlyOneAction` property). Unlike the STATE manager _(TODO: add ref)_, which passes updates to actions depending on the sender's state.
+   
+```C#
+public async Task ManageUpdateAsync(TUpdate update)
+{
+    foreach (IBotAction<TUpdate> callback in Actions)
+    if (callback.ShouldBeExecutedOn(update))
+    {
+        await callback.Action(update);
+        if (OnlyOneAction)
+            break;
+    }
+}
+```
+
+_[Back to Architecture](#Architecture)_
+
+## Bot Actions
+
+Actions are used to make two things together: an action that should be executed and a rule when it should be to.
+
+All actions are derived from `IBotAction<TUpdate> : IBotAction where TUpdate : ICastedUpdate`, where `TUpdate` is an update this action should react on.
+
+As an example: callback action should react only on callback updates. So its realization is:
+
+```C#
+public class DefaultCallback : DefaultBotAction<SignedCallbackUpdate>
+```
+
+IBotAction provides specific `bool ShouldBeExecutedOn(TUpdate)` method that determines whether the action should be raised as a reaction on a specific update.
+
+All the defaults `ShouldBeExecutedOn()` implementations provide a simple equality comparison between the incoming update data and the current action name base.
+
+```C#
+public class DefaultCallback : DefaultBotAction<SignedCallbackUpdate>
+{
+    // ...
+    public override bool ShouldBeExecutedOn(SignedCallbackUpdate update) => ActionNameBase == update.Data;
+}
+```
+
+> **Example:** manager contains Сommand-Actions _'/start'_, _'/reset'_ and _'/rebuild'_. An incoming update is a Message Text with _**'/re'**_ content.
+>
+> If Action's checker is 'Equality' (ex. `update.Text == action.ActionNameBase`) then none of Actions will be executed.
+>
+> But in case Action's checker is 'StartsWith' (ex. `action.ActionNameBase.StartsWith(update.Text)`), _'/**re**set'_ and _'/**re**build'_ commands will be executed.
+
+Some defaults are `DefaultCallback` or `DefaultCommand`. But across the solution you can find such actions as BotArgCommand<TArg> or DefaultProcessBase _(TODO: add ref)_
+
+```C#
+public class BotArgCommand<TArg> : DefaultCommand, IArgedAction<TArg, SignedMessageTextUpdate> where TArg : notnull, new() { }
+public abstract class DefaultProcessBase : IBotProcess, IStatefulIntegratable<SignedMessageTextUpdate>, IBotAction<SignedMessageTextUpdate> { }
+```
+
+Though they contain more complex logic, Action Managers are still able to handle them properly.
+
+_[Back to Architecture](#Architecture)_
+
+## Architecture Sum up
+
+_(TODO)_
+
+Probably, this funnel looks a bit scary and complex, but if are not interested in diving into library interior you are still able to use prewritten defaults in your project and only code Actions logic to launch your bot. Their functionality covers all the basic needs.
 
 _[Back to contents](#Contents)_
 
-## Handlers
+# Casted Updates
 
-```C#
-namespace SKitLs.Bots.Telegram.Core.Model;
-namespace SKitLs.Bots.Telegram.Core.Model.UpdateHandlers;
-namespace SKitLs.Bots.Telegram.Core.Model.Management;
-namespace SKitLs.Bots.Telegram.Core.Model.Interactions;
-```
+All the casted updates are implemented from `ICastedUpdate` interface that describes main information about an update.
 
-Bot's architecture flow
-![Overall info](https://github.com/Sargeras02/SKitLs.Bots.Telegram/assets/38318884/f5692a0d-2ec7-4736-8df2-a7f56d717f6a)
+| Modif   | Type          | Member                                                      | Description
+| :-----: | ------------- | ----------------------------------------------------------- | ---------------
+| public  | `BotManager`  | [Owner](#Bot-Manager)                                       | Returns the BotManager that processed the update.
+| public  | `ChatScanner` | [ChatScanner](#Chat-Scanner)                                | Returns the ChatScanner that processed the update.
+| public  | `ChatType`    | [ChatType](https://core.telegram.org/bots/api#chat)         | Returns the ChatType that the update was received from.
+| public  | `long`        | [ChatId](https://core.telegram.org/bots/api#chat)           | Returns the ID of the chat the update was received from.
+| public  | `Update`      | [OriginalSource](https://core.telegram.org/bots/api#update) | Returns the original Telegram Update that was received.
+| public  | `UpdateType`  | [Type](https://core.telegram.org/bots/api#update)           | Returns the original Telegram Update's type.
 
-Bot's architecture colored by their openness
-![Review info](https://github.com/Sargeras02/SKitLs.Bots.Telegram/assets/38318884/0701b233-d261-45d3-ad15-dad16d7103b3)
+Some additional interfaces are also declared to help define a certain groups of updates:
 
-***
+* `ISignedUpdate : ICastedUpdate` represents an update that have a certain [`IBotUser sender`](#Users-Management).
+    * `public IBotUser Sender { get; }`
+* `IMessageTriggered` represents an update that is associated with some messages (ex. Callback or Message Received).
+    * `public int TriggerMessageId { get; }`
+
+Creating your own typed ICastedUpdate is described in [Applicants > Custom Updates](#Custom-Updates).
+
+_[Back to contents](#Contents)_
+
+# Interceptors
+
+_WIP_
 
 _[Back to contents](#Contents)_
 
@@ -304,9 +324,9 @@ _WIP_
 
 _[Back to contents](#Contents)_
 
-# Interceptors
+# Delivery Service
 
-_WIP_
+[See](#Bot-Settings)
 
 _[Back to contents](#Contents)_
 
@@ -318,12 +338,51 @@ _[Back to contents](#Contents)_
 
 # Features
 
+* [Settings](#Settings)
+    * [Bot Settings](#Bot-Settings)
+    * [Debug Settings](#Debug-Settings)
+
 ## Settings
 
 You can explore bot settings via BotManager.Settings property and using BotBuilder.DebugSettings.
 
+### Bot Settings
+
+| Type                      | Member           | Description
+| ------------------------- | ---------------- | ---------------
+| `LangKey`                 | BotLanguage      | Default [IDeliveryService](#Delivery-Service) language (used to send localized messages).
+| `Func<string, bool>`\*    | IsCommand        | Defines the rule to determine if current string is command (ex '/start').
+| `Func<string, string>`\** | GetCommandText   | Defines the rule to extract command's payload (ex '/start' => 'start')
+| `bool`                    | MakeDeliverySafe | Determines whether [IDeliveryService](#Delivery-Service) should check parsing and make it safe.
+
+\* Default
+
+```C#
+private bool IsCommandM(string command) => command.StartsWith('/');
+```
+
+\*\* Default
+
+```C#
+private string GetCommandTextM(string command) => command[1..];
+```
+
+### Debug Settings
+
+| Type               | Member            | Default Value                                | Description
+| ------------------ | ----------------- | -------------------------------------------- | ---------------
+| `LangKey`          | DebugLanguage     | `LangKey.EN`                                 | Determines the language used in debug output.
+| `ILocalizator`     | Localizator       | `new DefaultLocalizator("resources/locals")` | Represents the localization service used for retrieving localized debugging strings.
+| `ILocalizedLogger` | LocalLogger       | `new LocalizedConsoleLogger(Localizator)`    | Represents the logger service used for logging system messages.
+| `bool`             | LogUpdates        | `true`                                       | Determines whether information about incoming updates should be printed (handled by ).
+| `bool`             | LogExceptions     | `true`                                       | Determines whether information about thrown exceptions should be printed.
+| `bool`             | LogExceptionTrace | `false`                                      | Determines whether information about exceptions' stack trace should be printed.
+
+\* Updates logged in `BotManager.SubDelegateUpdate()`. Exceptions handled by `BotManager.HandleErrorAsync()`.
+
+_[Back to Features](#Features)_
+
 ## Localization
-All solution projects support mechanics of localization. They are nested in _*.external_ namespace and will be moved to a special stand-alone SKitLs project.
 
 With Localization Service you can do both: localize debugging process or bot's behavior.
 
