@@ -98,66 +98,70 @@ _[Back to contents](#Contents)_
 
 # Architecture
 
-## Casted Updates
-
-```C#
-namespace SKitLs.Bots.Telegram.Core.Model.UpdatesCasting;
-```
-
-All the casted updates are implemented from `ICastedUpdate` interface that describes main information about an update.
-
-For updates, that have a certain sender, an `ISignedUpdate : ICastedUpdate` interface is declared. 
-
-At the moment only Message and Callback update classes are realized. Anyway any casted update can be realized directly in your project in the next way:
-
-```C#
-public class MyCustomUpdate : CastedUpdate, ISignedUpdate
-{
-     // Your properties go here...
-}
-```
-
-For more information check *"Custom Updates"* section in *"Applications"*.
-
-_[Back to contents](#Contents)_
-
-## Handlers
-
-```C#
-namespace SKitLs.Bots.Telegram.Core.Model;
-namespace SKitLs.Bots.Telegram.Core.Model.UpdateHandlers;
-namespace SKitLs.Bots.Telegram.Core.Model.Management;
-namespace SKitLs.Bots.Telegram.Core.Model.Interactions;
-```
-
-Bot's architecture flow
-![Overall info](https://github.com/Sargeras02/SKitLs.Bots.Telegram/assets/38318884/f5692a0d-2ec7-4736-8df2-a7f56d717f6a)
-
-Bot's architecture colored by their openness
-![Review info](https://github.com/Sargeras02/SKitLs.Bots.Telegram/assets/38318884/0701b233-d261-45d3-ad15-dad16d7103b3)
-
-***
+In general, the architecture can be represented as a sorting machine that forwards an update coming from the server to one of the end managers. They, in turn, redirect the update to one of the coded actions ([how to](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/Core-Module-Code-Snippets#Coding-Actions)).
 
 Overall there are five-level funnel of processing server updates.
-1. **Step one: Bot Manager.**
 
-   First step of this funnel is `BotManager`, which is a start point of all project. It contains general information and designed to link Telegram.Bots and SKitLs.Bots.Telegram libraries.
+1. [Step one: Bot Manager](#Bot-Manager).
+2. [Step two: Chat Scanning](#Chat-Scanner)
+3. [Step three: Handling Updates](#Update-Handlers)
+4. 
+5. 
 
-   BotManager contains some services, necessary for the work such as: Localiztor for getting localized strings (see: *"Applications"* > *"Localization"*) or Delievery System for converting SKitLs messages to API ones via declared interfaces and other.
+## Bot Manager
 
-   Furthermore, simple IoC-container is realized in the BotManager (private `Services` property). Container only supports Singletons, but can be accessed from any part of your code (see: *"Applications"* > *"Bot's Services"*) due to Owners System (see *"Features"* > *"Owners"*).
+First step of this funnel is `BotManager`, which is a start point of all project. It contains general information and designed to link Telegram.Bots and SKitLs.Bots.Telegram libraries.
 
-   After BotManager handled an update it is sent to one of ChatScanners.
+| Modif   | Type                       | Element                                | Description
+| ------- | -------------------------- | -------------------------------------- | ---------------
+| public  | `ITelegramBotClient`       | [Bot](#TelegramBot-ITelegramBotClient) | Provides access to Telegram API.
+| public  | `BotSettings`              | [Settings](#Bot-Settings)              | Declares bot settings.
+| private | `List<IUpdateInterceptor>` | [Interceptors](#Interceptors)          | Contains interceptors.
+| private | `Dictionary<Type, object>` | [Services](#Services-Container)        | IoC container for storing services.
+| public  | `IDeliveryService`         | [DeliveryService](#Delivery-Service)   | Access to `IDeliveryService` for sending messages.
+| public  | `Dictionary<ChatType, ChatScanner>` | [ChatHandlers](#Chat-Scanner) | Dictionary of ChatScanners.
 
-2. **Step two: Chat Scanning.**
+After BotManager handled an update it is sent to one of ChatScanners.
 
-   Meanwhile BotManager is used to process global logic, Chat Scanners work only with certain updates (depends on thier `Telegram.Bot.[...].Update.ChatType` property). It helps to seperate logic into parts and save code clear.
+### Telegram.Bot ITelegramBotClient
 
-   Each ChatType needs its own ChatScanner. But one ChatScanner can be subscribed for several ChatTypes.
+BotManager provides access to the `ITelegramBotClient` object from the Telegram.Bot library. It, in turn, gives access to direct work with the Telegram API.
 
-   Chat Scanner consists of several Update Handlers. Each Update Handler `IUpdateHandlerBase<TUpdate>` only works with its own `TUpdate : ICastedUpdate`. 
-  
-3. **Step three: Handling Updates.**
+You can check [project's official site](https://github.com/TelegramBots/Telegram.Bot) for more info.
+
+### Services Container
+
+BotManager realizes simple IoC-container (see [Services](#Services)). Container only supports Singletons, but can be accessed from any part of your code. All services must be derived from `IBotService` interface (see [example](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/Core-Module-Code-Snippets#calling-services)).
+
+Services container is a private one property. Use following `BotManager` methods:
+
+* Add: `public void AddService<T>(T service)`
+* Get: `public T ResolveService<T>()`
+
+Furthermore, BotManager contains some pre-set services, necessary for the work such as:
+* Localiztor for getting localized strings (see: _(TODO: add ref)_)
+* [DeliveryService](#Delivery-Service) for converting SKitLs messages to API ones via declared interfaces (see: _(TODO: add ref)_)
+* Some others
+
+_[Back to architecture](#Architecture)_
+
+## Chat Scanner
+
+Meanwhile BotManager is used to process global logic, Chat Scanners work only with certain updates (depending on thier [Chat Type](https://core.telegram.org/bots/api#chat)). It helps to split logic into parts and save code clear.
+
+Each ChatType needs its own ChatScanner. But one ChatScanner can be subscribed for several ChatTypes.
+
+Chat Scanner consists of several Update Handlers. Each Update Handler only works with its own update type (`TUpdate : ICastedUpdate`). 
+
+| Modif   | Type                       | Element                                | Description
+| ------- | -------------------------- | -------------------------------------- | ---------------
+| public  | ChatType                   | ChatType
+public IUsersManager? UsersManager
+public Func<long, IBotUser> GetDefaultBotUser
+
+_[Back to architecture](#Architecture)_
+
+## Update Handlers
 
    Update Handlers are realized via some default classes (ex: `DefaultCallbackHandler`), derived from `IUpdateHandlerBase<TUpdate>` where `TUpate` is a type of handling update (ex: `DefaultCallbackHandler : IUpdateHandlerBase<SignedCallbackUpdate>`).
    
@@ -242,6 +246,46 @@ Though previous parts were focused on preparing incoming data for the work, four
 ---
 
 Probably, this funnel looks a bit scary and complex, but if are not interested in diving into library interior you are still able to use prewritten defaults in your project and only code Actions logic to launch your bot. Their functionality covers all the basic needs.
+
+## Casted Updates
+
+```C#
+namespace SKitLs.Bots.Telegram.Core.Model.UpdatesCasting;
+```
+
+All the casted updates are implemented from `ICastedUpdate` interface that describes main information about an update.
+
+For updates, that have a certain sender, an `ISignedUpdate : ICastedUpdate` interface is declared. 
+
+At the moment only Message and Callback update classes are realized. Anyway any casted update can be realized directly in your project in the next way:
+
+```C#
+public class MyCustomUpdate : CastedUpdate, ISignedUpdate
+{
+     // Your properties go here...
+}
+```
+
+For more information check *"Custom Updates"* section in *"Applications"*.
+
+_[Back to contents](#Contents)_
+
+## Handlers
+
+```C#
+namespace SKitLs.Bots.Telegram.Core.Model;
+namespace SKitLs.Bots.Telegram.Core.Model.UpdateHandlers;
+namespace SKitLs.Bots.Telegram.Core.Model.Management;
+namespace SKitLs.Bots.Telegram.Core.Model.Interactions;
+```
+
+Bot's architecture flow
+![Overall info](https://github.com/Sargeras02/SKitLs.Bots.Telegram/assets/38318884/f5692a0d-2ec7-4736-8df2-a7f56d717f6a)
+
+Bot's architecture colored by their openness
+![Review info](https://github.com/Sargeras02/SKitLs.Bots.Telegram/assets/38318884/0701b233-d261-45d3-ad15-dad16d7103b3)
+
+***
 
 _[Back to contents](#Contents)_
 
