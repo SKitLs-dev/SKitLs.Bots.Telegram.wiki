@@ -332,6 +332,48 @@ _[Back to contents](#Contents)_
 
 # Users Management
 
+By default your bot would not collect and save any data about users. Necessary data would be created during runtime based on incoming update to handle it and all the resources would be released as soon as update is handled.
+
+To be able to save this data an `IUserManager` interface is declared. Users Manager is stand-alone prototype that could be implemented in your project and added to your bot with ChatDesigner:
+```C#
+ChatDesigner chatDesigner = ChatDesigner.NewDesigner()
+    .UseUsersManager(/*your manager*/);
+```
+Users Manager has default realization in *.DataBases project.
+### IBotUser
+
+The `IBotUser` interface represents a fundamental building block for bot user instances. It is designed to allow developers to extend user functionality as needed. Here's a brief overview:
+
+* Purpose: The primary purpose of this interface is to provide a structured way to interact with bot user data within your application.
+* Structure: The IBotUser interface includes a single property
+    * `long TelegramId`: This property retrieves the Telegram ID of the user. It's particularly useful for sending messages directly to a specific user instead of relying on chat IDs.
+* Usage: When implementing this interface, you can extend it to include additional properties and methods that are specific to your bot user's needs. This flexibility allows you to tailor user objects to suit your application's requirements.
+
+By implementing IBotUser, you can create and manage user instances efficiently and enhance their functionality as your bot application evolves.
+
+Extension: IStateful User (.Stateful), IRoledUser (.Roles), IPermitteUser (.Roles)
+
+### IUsersManager
+
+The `IUsersManager` interfaces provide a powerful toolkit for managing user data within a bot application. Here's an overview of these interfaces:
+
+* Purpose: These interfaces are designed to simplify and streamline the management of user data, catering to the specific type of user data your application requires.
+* Structure: There are two interfaces in this family:
+    * IUsersManager\<T\>: This generic interface allows you to manage user data of a specific type T, which is typically expected to implement the IBotUser interface.
+    * IUsersManager: This non-generic interface is a convenient extension of IUsersManager<T> with a default type of IBotUser. It inherits the methods and events from IUsersManager\<T\> for managing users of the default type.
+
+    Both include several methods:
+    * SignedUpdateHandled: An event that occurs when a signed update is handled, providing user data for the sender.
+    * CheckIfRegisteredAsync(long telegramId): Asynchronously checks if a user with a specified Telegram ID is registered.
+    * GetUserByIdAsync(long telegramId): Asynchronously retrieves user data for a given Telegram ID.
+    * RegisterNewUserAsync(ICastedUpdate update): Asynchronously registers a new user using incoming update data.
+
+* Usage: Implementing these interfaces in your bot application allows you to create, update, and manage user data efficiently. You can tailor these interfaces to handle your specific user data requirements, making it a versatile solution for user management.
+
+By utilizing the IUsersManager interfaces, you can ensure a robust and customizable user management system within your bot application, accommodating different user data types and use cases.
+
+Realization: DbUserManager (.DataBases) - allows to base your UM on IBotDataSet.
+
 _WIP_
 
 _[Back to contents](#Contents)_
@@ -341,6 +383,9 @@ _[Back to contents](#Contents)_
 * [Settings](#Settings)
     * [Bot Settings](#Bot-Settings)
     * [Debug Settings](#Debug-Settings)
+* Localization
+* Exceptions
+Owning
 
 ## Settings
 
@@ -429,19 +474,23 @@ public sealed class BotManager
 
 ## Exceptions
 
-Exception are based on `SKTgExcpetion` class and go with Localizator.
+Framework's exceptions are based on [`SKTgExcpetion`](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/blob/master/SKitLs.Bots.Telegram.Core/Exceptions/SKTgException.cs) class.
 
 Exceptions are marked as Internal, External or Inexternal by their origin type.
-1. Internal - thrown as a result of some internal processes. For example, some data was not defined.
-2. Inexternal  - thrown either by some internal processes or external actions.
-3. External - thrown as a result of some external actions. For example, user tried to add duplication.
+
+| Type       | Origin
+| ---------- | ----------
+| Internal   | Thrown as a result of some internal processes _(It means that is absolutly my fault. Please, be kind and write an issue)_.
+| External   | Thrown as a result of some external actions _(These exceptions raised in case you have done something wrong)_.
+| Inexternal | Thrown either by some internal processes or external actions.
+
+***
 
 To simplify debugging process, `SKTgExcpetion` does not contain exception message, but carries a reference to its localization string.
-Exceptions' messages and captions are hosted in localization files.
-
-**For example**
+Exceptions' messages and captions are hosted in localization files. Here is an example:
 
 `en.core.json`
+
 ```JSON
 {
   "system.ExternalExcep": "This exception is marked as External. It means that it occurred because of external actions and code. Please make sure your code is safe.",
@@ -466,26 +515,29 @@ public class NullOwnerException : SKTgException
 }
 ```
 
-Every exception is printed with help of `CustomLoggingExtension` extension class, so the code is:
+Every exception is printed with a help of `CustomLoggingExtension` extension class:
 
 ```C#
-if (exception is SKTgException sktg)
+public static void Log(this ILocalizedLogger logger, Exception exception)
 {
-    errorMes += "SKitLs.Bots.Telegram Error\n";
-    errorMes += $"\n{Local(logger, sktg.CaptionLocalKey)}\n";
-    errorMes += $"{Local(logger, sktg.MessgeLocalKey, sktg.Format)}";
-
-    warn = sktg.OriginType switch
+    if (exception is SKTgException sktg)
     {
-      SKTEOriginType.Internal => Local(logger, "system.InternalExcep"),
-      SKTEOriginType.Inexternal => Local(logger, "system.InexternalExcep"),
-      SKTEOriginType.External => Local(logger, "system.ExternalExcep"),
-      _ => null,
-    };
+        errorMes += "SKitLs.Bots.Telegram Error\n";
+        errorMes += $"\n{Local(logger, sktg.CaptionLocalKey)}\n";
+        errorMes += $"{Local(logger, sktg.MessgeLocalKey, sktg.Format)}";
+
+        warn = sktg.OriginType switch
+        {
+            SKTEOriginType.Internal => Local(logger, "system.InternalExcep"),
+            SKTEOriginType.Inexternal => Local(logger, "system.InexternalExcep"),
+            SKTEOriginType.External => Local(logger, "system.ExternalExcep"),
+            _ => null,
+        };
+    }
 }
 ```
 
-Thrown by ChatScanner NullOwnerException would have next output if settings language is 'EN':
+Thrown by [ChatScanner](#Chat-Scanner) NullOwnerException would have next output if settings language is 'EN':
 
 ```
 Exception was thrown: SKitLs.Bots.Telegram Error
@@ -496,9 +548,7 @@ This exception can be both: Internal or External. Please make sure your code is 
 ```
 
 ## Owning
-```C#
-namespace SKitLs.Bots.Telegram.Core.Model.Building;
-```
+
 Though in 99 of 100 cases your project will have the only one object of a type `BotManager` (until you are nesting several bots in one solution), BotManager is not created as a static one class to keep solution flexible and generic.
 
 So how can you access Bot Manager's interior during runtime process? For these needs 'Owners System' is realized.
@@ -577,61 +627,3 @@ To prevent your `IOwnerCompilable` from automatic assigning for some reason, you
 [OwnerCompileIgnore]
 public ILocalizator Localizator => ResolveService<ILocalizator>();
 ```
-
-## Users Manager
-By default your bot would not collect and save any data about users. Necessary data would be created during runtime based on incoming update to handle it and all the resources would be released as soon as update is handled.
-
-To be able to save this data an `IUserManager` interface is declared. Users Manager is stand-alone prototype that could be implemented in your project and added to your bot with ChatDesigner:
-```C#
-ChatDesigner chatDesigner = ChatDesigner.NewDesigner()
-    .UseUsersManager(/*your manager*/);
-```
-Users Manager has default realization in *.DataBases project.
-
-# Full Documentation
-
-## General Abstractions
-
-### IDebugNamed
-
-### IBotActionsHolder
-
-WIP
-
-### IBotUser
-
-The `IBotUser` interface represents a fundamental building block for bot user instances. It is designed to allow developers to extend user functionality as needed. Here's a brief overview:
-
-* Purpose: The primary purpose of this interface is to provide a structured way to interact with bot user data within your application.
-* Structure: The IBotUser interface includes a single property
-    * `long TelegramId`: This property retrieves the Telegram ID of the user. It's particularly useful for sending messages directly to a specific user instead of relying on chat IDs.
-* Usage: When implementing this interface, you can extend it to include additional properties and methods that are specific to your bot user's needs. This flexibility allows you to tailor user objects to suit your application's requirements.
-
-By implementing IBotUser, you can create and manage user instances efficiently and enhance their functionality as your bot application evolves.
-
-Extension: IStateful User (.Stateful), IRoledUser (.Roles), IPermitteUser (.Roles)
-
-### IUsersManager
-
-The `IUsersManager` interfaces provide a powerful toolkit for managing user data within a bot application. Here's an overview of these interfaces:
-
-* Purpose: These interfaces are designed to simplify and streamline the management of user data, catering to the specific type of user data your application requires.
-* Structure: There are two interfaces in this family:
-    * IUsersManager\<T\>: This generic interface allows you to manage user data of a specific type T, which is typically expected to implement the IBotUser interface.
-    * IUsersManager: This non-generic interface is a convenient extension of IUsersManager<T> with a default type of IBotUser. It inherits the methods and events from IUsersManager\<T\> for managing users of the default type.
-
-    Both include several methods:
-    * SignedUpdateHandled: An event that occurs when a signed update is handled, providing user data for the sender.
-    * CheckIfRegisteredAsync(long telegramId): Asynchronously checks if a user with a specified Telegram ID is registered.
-    * GetUserByIdAsync(long telegramId): Asynchronously retrieves user data for a given Telegram ID.
-    * RegisterNewUserAsync(ICastedUpdate update): Asynchronously registers a new user using incoming update data.
-
-* Usage: Implementing these interfaces in your bot application allows you to create, update, and manage user data efficiently. You can tailor these interfaces to handle your specific user data requirements, making it a versatile solution for user management.
-
-By utilizing the IUsersManager interfaces, you can ensure a robust and customizable user management system within your bot application, accommodating different user data types and use cases.
-
-Realization: DbUserManager (.DataBases) - allows to base your UM on IBotDataSet.
-
-### IApplicant<T>
-
-WIP
