@@ -7,7 +7,7 @@ _Please note: the entire project is carried out by one person. Some examples may
     * [Callback](#Callback)
 * [Coding Actions](#Coding-Actions)
     * [General](#General)
-    * [Send Message](#Send-Message)
+    * [Sending Messages](#Sending-Messages)
 * [Using Applicants](#Using-Applicants)
 
 # Create new bot
@@ -98,16 +98,19 @@ private static async Task Do_StartAsync(SignedMessageTextUpdate update)
 }
 ```
 
-## Sending Message
+## Sending Messages
 
 Send a text message to the chat using its ID via bot instance or `IDeliveryService` _(TODO: add refer)_. Please note that this example based on: Telegram users' IDs are equivalent to their chat IDs.
 
 ```C#
-// Using ITelegramBotClient
-await update.Owner.Bot.SendTextMessageAsync(update.Sender.TelegramId, "Hello World!");
+private static async Task Do_ActionAsync(SignedMessageTextUpdate update)
+{
+    // Using ITelegramBotClient
+    await update.Owner.Bot.SendTextMessageAsync(update.Sender.TelegramId, "Hello World!");
 
-// Using IDeliveryService
-await update.Owner.DeliveryService.SendMessageToChatAsync(update.Sender.TelegramId, "Hello World!");
+    // Using IDeliveryService
+    await update.Owner.DeliveryService.SendMessageToChatAsync(update.Sender.TelegramId, "Hello World!");
+}
 ```
 
 If you need to send a message to the same chat, then instead of explicitly declaring the ID (`update.Sender.TelegramId`), you can use `.AnswerSenderAsync(..., ISignedUpdate)` method.
@@ -115,20 +118,40 @@ If you need to send a message to the same chat, then instead of explicitly decla
 Also, the basic functionality provides the ability to create a message class (TelegramTextMessage _(TODO: add refer)_). This functionality is greatly expanded by the [.AdvancedMessages](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-AdvancedMessages) module (WIP, temporarily refer to [v3 Review](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/v3-Review#advancedMessages-v3)).
 
 ```C#
-var message = new TelegramTextMessage("Hello World Message!")
+private static async Task Do_ActionAsync(SignedMessageTextUpdate update)
 {
-    AllowSendingWithoutReply = true,
-    ReplyToMessageId = update.TriggerMessageId,
-};
-await update.Owner.DeliveryService.AnswerSenderAsync(message, update);
+    var message = new TelegramTextMessage("Hello World Message!")
+    {
+        AllowSendingWithoutReply = true,
+        ReplyToMessageId = update.TriggerMessageId,
+    };
+    await update.Owner.DeliveryService.AnswerSenderAsync(message, update);
+}
 ```
+
+## Calling Services
+
+You can access the service provided it has been [previously declared](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#BotBuilder-and-ChatDesigner). More information on creating new services [here](#Create-Services).
+
+```C#
+private static async Task Do_ActionAsync(SignedMessageTextUpdate update)
+{
+    var payments = await update.Owner.ResolveService<IPaymentsService>();
+    await payments.InitPayment(update.Sender);
+}
+```
+
+_Last review: .Core v3.1.1_
+_[Back to contents](#Contents)_
+
+# Create Services
 
 _Last review: .Core v3.1.1_
 _[Back to contents](#Contents)_
 
 # Using Applicants
 
-`IApplicant<T>` allows you to localize all bot actions in one class, which can be automatically applied to handlers/managers/other `T` oblects.
+`IApplicant<T>` allows you to localize all bot actions in one class, which can be automatically applied to handlers/managers/other `T` objects.
 
 An example of the use of Applicant is the `MenuService` class from the `.PageNavs` module.
 
