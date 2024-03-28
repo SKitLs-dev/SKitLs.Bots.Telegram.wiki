@@ -5,7 +5,9 @@ _Please note: the entire project is carried out by one person. Some examples may
 * [Add Actions](#Add-Actions)
     * [Bot Command](#Bot-Command)
     * [Callback](#Callback)
-* [Send Message](#Send-Message)
+* [Coding Actions](#Coding-Actions)
+    * [General](#General)
+    * [Send Message](#Send-Message)
 * [Using Applicants](#Using-Applicants)
 
 # Create new bot
