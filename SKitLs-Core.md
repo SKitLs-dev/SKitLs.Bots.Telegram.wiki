@@ -54,14 +54,14 @@ BotManager - the heart of your bot - does not have public constructor. Use `BotB
 
 `BotBuilder` Methods _(Last review: .Core v3.1.1)_
 
-| Method      | Description |
-| ----------- | ----------- |
-| `NewBuilder(string)`                            | Initializes a new instance with the provided token. |
-| `EnableChatsType(ChatType, ChatDesigner?)`\*    | Enables update handling for specific chat types. Utilizes the `ChatScanner` from the provided ChatDesigner. |
-| `CustomDelivery(IDeliveryService)   `           | Updates the delivery service. Can be utilized with a custom service or the Advanced one from the [.AdvancedMessages](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-AdvancedMessages) module. |
-| `AddService<T>(T)`                              | Adds a custom [service](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#Services). |
-| `AddInterceptor(IUpdateInterceptor)`            | Adds a custom [interceptor](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#Interceptors). |
-| `Build(string?)`                                | Creates a `BotManager`, optionally assigning a debug name from the parameter. |
+| Modif    | Method                                       | Description
+| -------- | -------------------------------------------- | ---------------
+| public   | `NewBuilder(string)`                         | Initializes a new instance with the provided token.
+| public   | `EnableChatsType(ChatType, ChatDesigner?)`\* | Enables update handling for specific chat types. Utilizes the `ChatScanner` from the provided ChatDesigner (see below).
+| public   | `CustomDelivery(IDeliveryService)`           | Updates the delivery service. Can be utilized with a custom service or the Advanced one from the [.AdvancedMessages](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-AdvancedMessages) module.
+| public   | `AddService<T>(T)`                           | Adds a custom [service](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#Services).
+| public   | `AddInterceptor(IUpdateInterceptor)`         | Adds a custom [interceptor](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#Interceptors).
+| public   | `Build(string?)`                             | Creates a `BotManager`, optionally assigning a debug name from the parameter.
 
 \* Available shortcuts:
 * EnablePrivates(ChatDesigner?)
@@ -69,7 +69,30 @@ BotManager - the heart of your bot - does not have public constructor. Use `BotB
 * EnableSupergroups(ChatDesigner?)
 * EnableChannels(ChatDesigner?) 
 
+`BotBuilder` Methods _(Last review: .Core v3.1.1)_
+
 The same process is applicable for ChatScanners, used for processing updates from chats, via their wizard constructor class `ChatDesigner`.
+
+| Modif    | Method                                            | Description
+| -------- | ------------------------------------------------- | ---------------
+| public   | `NewDesigner()`                                   | Initializes a new instance of a chat designer.
+| public   | `OverrideDefaultUserFunc(Func<long, IBotUser>)`\* | Updates the function for retrieving the Sender from the Update (if UserManager is not set).
+| public   | `UseUsersManager(IUsersManager)`                  | Updates the used UserManager.
+| public   | `UseXHandler(IUpdateHandlerBase<X>?)`\*\*           | Declares a handler for updates of type X.
+| internal | `Build(string?)`                                  | Creates a `ChatScanner`, optionally assigning a debug name if provided (raised while BotBuilder.Build()).
+
+\* Default one:
+
+```C#
+GetDefaultBotUser = (id) => new DefaultBotUser(id, false, "en", "Default Bot User");
+```
+
+\*\* XHandler examples:
+* UseMessageHandler
+* UseEditedMessageHandler
+* UseChatJoinRequestHandler
+* UsePreCheckoutQueryHandler
+* etc.
 
 _[Back to contents](#Contents)_
 
