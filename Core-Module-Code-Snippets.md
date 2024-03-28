@@ -8,6 +8,8 @@ _Please note: the entire project is carried out by one person. Some examples may
 * [Coding Actions](#Coding-Actions)
     * [General](#General)
     * [Sending Messages](#Sending-Messages)
+    * [Calling Services](#Calling-Services)
+* [Create Services](#Create-Services)
 * [Using Applicants](#Using-Applicants)
 
 # Create new bot
@@ -137,14 +139,9 @@ You can access the service provided it has been [previously declared](https://gi
 private static async Task Do_ActionAsync(SignedMessageTextUpdate update)
 {
     var payments = await update.Owner.ResolveService<IPaymentsService>();
-    await payments.InitPayment(update.Sender);
+    await payments.InitPayment(update.Sender, update);
 }
 ```
-
-_Last review: .Core v3.1.1_
-_[Back to contents](#Contents)_
-
-# Create Services
 
 _Last review: .Core v3.1.1_
 _[Back to contents](#Contents)_
@@ -227,6 +224,39 @@ Example nesting file (`.filenesting.json`)
 ```
 
 ![Applicant Nesting Example](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/assets/133913792/b6791a96-25c5-471a-b527-8b42e1f660f8)
+
+_Last review: .Core v3.1.1_
+_[Back to contents](#Contents)_
+
+# Create Services
+
+Services require `IBotService` implementation (`IBotService : IDebugNamed, IOwnerCompilable`). Module provides `OwnedObject` (see [Owning](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#Owning)) and `BotServiceBase` classes.
+
+```C#
+public interface IPaymentsService : IBotService
+{
+    public Task InitPayment(IBotUser payer, ISignedUpdate update);
+}
+```
+
+```C#
+public interface PaymentsService : BotServiceBase, IPaymentsService
+{
+    public async Task InitPayment(IBotUser payer, ISignedUpdate update)
+    {
+        // You can access BotManager via inherited Owner property.
+    }
+}
+```
+
+On [bot creating](#Create-new-bot) add service or `ServiceNotDefinedException` would be thrown on `ResolveService<T>()` attempt.
+
+```C#
+var bot = BotBuilder.NewBuilder("your_api_key")
+    .EnablePrivates(privates)
+    .AddService<IPaymentsService>(new PaymentsService())
+    .Build();
+```
 
 _Last review: .Core v3.1.1_
 _[Back to contents](#Contents)_
