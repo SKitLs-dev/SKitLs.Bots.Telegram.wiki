@@ -93,7 +93,7 @@ When `IBotAction` body defined, main question is: what can I do?
 
 Through the received `ICastedUpdated` you can access both: framework facilities and API methods.
 
-`BotManager` and `ICastedUpdate` _(TODO: add refer)_ should cover all your needs, however if you need more fine-tuning or working with the API, you can access the [`Telegram.Bot`](https://github.com/TelegramBots/Telegram.Bot) project's classes (`Update` and `ITelegramBotClient`).
+[`BotManager`](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#Bot-Manager) and [`ICastedUpdate`](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#Casted-Updates) should cover all your needs, however if you need more fine-tuning or working with the API, you can access the [`Telegram.Bot`](https://github.com/TelegramBots/Telegram.Bot) project's classes (`Update` and `ITelegramBotClient`).
 
 ```C#
 private static async Task Do_StartAsync(SignedMessageTextUpdate update)
@@ -108,7 +108,7 @@ private static async Task Do_StartAsync(SignedMessageTextUpdate update)
 
 ### Strings
 
-Send a text message to the chat using its ID via bot instance or `IDeliveryService` _(TODO: add refer)_. Please note that this example based on: Telegram users' IDs are equivalent to their chat IDs.
+Send a text message to the chat using its ID via bot instance or [`IDeliveryService`](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#Delivery-Service). Please note that this example based on the fact: Telegram users' IDs are equivalent to their chat IDs.
 
 ```C#
 private static async Task Do_ActionAsync(SignedMessageTextUpdate update)
@@ -125,7 +125,7 @@ If you need to send a message to the same chat, then instead of explicitly decla
 
 ### Message class
 
-Also, the basic functionality provides the ability to create a message class (TelegramTextMessage _(TODO: add refer)_). This functionality is greatly expanded by the [.AdvancedMessages](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-AdvancedMessages) module (WIP, temporarily refer to [v3 Review](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/v3-Review#advancedMessages-v3)).
+Also, the basic functionality provides the ability to create a message class ([TelegramTextMessage](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#Delivery-Service)). This functionality is greatly expanded by the [.AdvancedMessages](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-AdvancedMessages) module (WIP, temporarily refer to [v3 Review](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/v3-Review#advancedMessages-v3) _(TODO)_).
 
 ```C#
 private static async Task Do_ActionAsync(SignedMessageTextUpdate update)
@@ -292,7 +292,7 @@ _[Back to contents](#Contents)_
 
 # Users Manager
 
-To enable UsersManager in your project write custom `UsersManager` class, implementing `IUsersManager`. UM is used to collect and store user data during runtime (for ex. to save user state _(TODO: add refer)_)
+To enable [Users Manager](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#Users-Management) in your project write custom `UsersManager` class, implementing `IUsersManager`. UM is used to collect and store user data during runtime (for ex. to save user state _(TODO: add refer)_)
 
 ```C#
     internal class UsersManager : IUsersManager
