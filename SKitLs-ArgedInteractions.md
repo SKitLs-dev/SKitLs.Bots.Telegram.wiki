@@ -78,8 +78,8 @@ The default implementation for the `IArgsSerializeService` is `ArgsSerializeServ
 | ------ | :------------------: | --------------------------------------- | ---------------
 | public | `ConvertRule?`       | FindRule(Type)                          | Tries to get Convert Rule for a type.
 | public | `ConvertRule`        | ResolveTypeRule(Type)                   | Gets appropriate rule or throws [`NotDefinedException`][CoreExceps].
-| public | `ConvertRule<TOut>?` | FindRule<TOut>()                        | Tries to get Convert Rule for a type `TOut`.
-| public | `ConvertRule<TOut>`  | ResolveTypeRule<TOut>()                 | Gets appropriate rule or throws [`NotDefinedException`][CoreExceps].
+| public | `ConvertRule<TOut>?` | FindRule\<TOut\>()                        | Tries to get Convert Rule for a type `TOut`.
+| public | `ConvertRule<TOut>`  | ResolveTypeRulу\<TOut\>()                 | Gets appropriate rule or throws [`NotDefinedException`][CoreExceps].
 | public | `bool`               | IsDefined<TOut>()                       | Returns whether appropriate rule is defined.
 | public | `void`               | AddRule<TOut>(ConvertRule<TOut>, bool)  | Adds or overrides new rule. Is arg `override = false` throws [`DuplicationException`][CoreExceps].
 | public | `void`               | Clear()                                 | Clears all defined rules.
