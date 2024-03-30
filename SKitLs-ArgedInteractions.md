@@ -156,3 +156,26 @@ Convert Rules supports [function-oriented](https://github.com/SKitLs-dev/SKitLs.
 Convert Rules return `ConvertResult` after processing input strings. Convert Result is a custom wrapper for the parsed object that provides ConvertResultType (Ok, NullInput, Incorrect, NotPresented, NotDefined), custom Result Message and parsed object.
 
 Full Convert Results source code could be found [here](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/tree/master/SKitLs.Bots.Telegram.ArgsConverting/Argumentation/Model).
+
+# Arged Actions
+
+Module provides some extra types of [actions](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#Bot-Actions) to enhance your experience:
+* `BotArgedCallback<TArg> : DefaultCallback`
+* `BotArgedCommand<TArg> : DefaultCommand`
+* `BotArgedTextInput<TArg> : DefaultTextInput`
+
+As shown in [the example](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/ArgedInteractions-Code-Snippets#Using-Arged-Actions) they will pass deserialized object of a type `TArg` to your end-point action, based on BotArgedInteraction delegate:
+
+```C#
+public delegate Task BotArgedInteraction<TArg, TUpdate>(TArg args, TUpdate update) where TUpdate : ICastedUpdate;
+```
+
+Arged Actions interior highlight could be found in [BotArgedCallback section](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/ArgedInteractions-Code-Snippets#BotArgedCallback).
+
+# Features
+
+## ArgumentWrapper\<T\>
+
+Due to the fact ArgedActions requires arguments with new() constructor (`TArg : notnull, new()`), sometimes it necessary 
+
+## StringWrapper
