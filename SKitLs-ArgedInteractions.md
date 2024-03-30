@@ -1,94 +1,158 @@
-# General
+The purpose of the module is to simplify the passing of arguments when performing actions in bots.
 
-**Status:** Released
+Since Telegram is a messenger, everything is built on strings (message text; callback data, etc.). The module allows you to automate the packaging of arguments and their parsing using classes `IArgPackable`, `ConvertRule` and `IArgsSerializeService`.
 
-Helps to create more complicated actions with arguments and other. Especially perfect for callbacks.
-
-# Shot
-
-From
-```
-Callback.Data = "ActionName;arg1;arg2;arg3"
-```
-Get
-```
+```C#
 class SomeArgumentClass
 {
-    Foo Arg1;
-    int Arg2;
-    User Arg3;
+    Foo FooObject;
+    int RandomValue;
+    User User;
+}
+
+BotArgedCallback<SomeArgumentClass> Callback = new("ActionName", "Label", Do_SomeAction);
+
+// Assuming received from server data is "ActionName;arg1;arg2;arg3"
+private async Task Do_SomeActionAsync(SomeArgumentClass args, SignedCallbackUpdate update)
+{
+    await DoSomethingWithFoo(args.FooObject, update);
+    if (args.RandomValue <= args.User.SomeValue)
+        await UpdateUser(args.User, update);
 }
 ```
 
+[NugetHref]: https://www.nuget.org/packages/SKitLs.Bots.Telegram.ArgedInteractions "ArgedInteractions NuGet"
+[localsLink]: https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/tree/master/locals "Localization Files"
+[ScrollUp]: https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-ArgedInteractions#Contents
+[SnippetsAddSerializer]: https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/ArgedInteractions-Code-Snippets#Add-Serialize-Service "How to add Serialize Service"
+[CoreExceps]: https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#exceptions
+
+
+# Contetns
+* Setup
+    * Download Package
+    * Download Locals
+    * Integration
+* [IArgsSerializeService](#IArgsSerializeService)
+    * [Default ArgsSerializeService](#Default-ArgsSerializeService)
+        * [Packing and IArgPackable](#Packing-IArgPackable)
+
 # Setup
+
+## Download Package
+
+This project is available as a [NuGet package][NugetHref]. To install it run:
 
 ```
 dotnet add package SKitLs.Bots.Telegram.ArgedInteractions
 ```
 
-# Usage
-## IArgsSerilalizerService
-To use project's facilities add new `IArgsSerilalizerService` to Bot's Services:
+## Download Locals
+
+Get the required localization files from [the repository][localsLink] (`*.ai.json`) and install them in the folder `/resources/locals`.
+
+## Integration
+
+See [Snippets][SnippetsAddSerializer] to get information about integration.
+
+[Back to contents][ScrollUp]
+
+
+# IArgsSerializeService
+
+To automate work with arguments, the module declares `IArgsSerializeService`. It is used to store `ConvertRule` (see how to [create and add](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/ArgedInteractions-Code-Snippets#Convert-Rules) your own rule), as well as for parse/pack processes.
+
+Like all other services, it is accessible from the [service container](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#Services).
+
 ```C#
-BotBuilder.NewBuilder("your_token")
-    ...
-    .AddService<IArgsSerilalizerService>(new DefaultArgsSerilalizerService())
-    .Build();
+var argsService = {BotManager}.ResolveService<IArgsSerilalizerService>();
 ```
-In this example `DefaultArgsSerilalizerService : IArgsSerilalizerService` is used, but you create your own class with implemented `IArgsSerilalizerService` for your needs.
 
-You will be able to get stored service at anytime by `BotManager.ResolveService<IArgsSerilalizerService>()`
-```C#
-public static DefaultCommand StartCommand => new("start", Do_StartAsync);
+See how it is used in [Argumented Actions](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/ArgedInteractions-Code-Snippets#Using-Args-Serializer).
 
-private static async Task Do_StartAsync(SignedMessageTextUpdate update)
-{
-    var argsService = update.Owner.ResolveService<IArgsSerilalizerService>();
-    // You code goes here
-}
-```
-See [Argumented Actions](#argumented-actions) for an example.
+## Default ArgsSerializeService
 
-## Serialization rules
-Serializer works in two ways: De/Serializing complicated objects and Un/Packing unique data pieces.
+The default implementation for the `IArgsSerializeService` is `ArgsSerializeService`.
+
+| Method | Returns              | Method                                  | Description
+| ------ | :------------------: | --------------------------------------- | ---------------
+| public | `ConvertRule?`       | FindRule(Type)                          | Tries to get Convert Rule for a type.
+| public | `ConvertRule`        | ResolveTypeRule(Type)                   | Gets appropriate rule or throws [`NotDefinedException`][CoreExceps].
+| public | `ConvertRule<TOut>?` | FindRule<TOut>()                        | Tries to get Convert Rule for a type `TOut`.
+| public | `ConvertRule<TOut>`  | ResolveTypeRule<TOut>()                 | Gets appropriate rule or throws [`NotDefinedException`][CoreExceps].
+| public | `bool`               | IsDefined<TOut>()                       | Returns whether appropriate rule is defined.
+| public | `void`               | AddRule<TOut>(ConvertRule<TOut>, bool)  | Adds or overrides new rule. Is arg `override = false` throws [`DuplicationException`][CoreExceps].
+| public | `void`               | Clear()                                 | Clears all defined rules.
+| public | `string`             | [Pack<TIn>(TIn)](#Packing)              | Converts an object to a string representation.
+| public | `ConvertResult<TOut>`| [Unpack<TOut>(string)](#Packing)        | Gets an object from its string representation.
+| public | `string`             | Serialize<TIn>(TIn, char)               | Serializes object's properties to a string representation and combines them, using provided `char splitToken`.
+| public | `ConvertResult<TOut>`| Deserialize<TOut>(string, char)         | Deserializes string line to new object of a type `TOut : new()`.
+| public | `ConvertResult<TOut>`| DeserializeTo<TOut>(string, TOut, char) | Deserializes string line to the provided object of a type `TOut`.
+
+By default, the `ArgsSerializeService` defines [the following rules](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/tree/master/SKitLs.Bots.Telegram.ArgsConverting/Argumentation/Model/Converters):
+* Bool
+* String
+* Int / Long
+* Float / Double
+
+Serializer works in two ways: [Un/Packing](#Packing-IArgPackable) unique data pieces and [De/Serializing](#Serialization-Process-BotActionArgumentAttribute) complicated objects.
+
 It works by next principle:
 1. When working with complicated objects, serializer gets all properties, marked with `BotActionArgumentAttribute`.
 2. Then, one-by-one, for each property packing methods are being raised.
-3. Packing bases on `ConvertRule<TOut>`, which should be defined in service's interior.
+3. Packing bases on `IArgPackable`, which should be defined in class's interior.
 
-Default serializer has some preset rules for: int, long, float, double, bool and string.
-But you can add appropriate converting rule in the next way:
+### Packing (IArgPackable)
+
+For packing objects `IArgPackable` interface is used. If your custom object does not implement `IArgPackable` interface then `ToString()` overload would be used.
+
+```C#
+public class CustomUser : IArgPackable
+{
+    public long UserId { get; set; }
+
+    public string GetPacked() => UserId.ToString();
+}
+```
+
+For unpacking [Convert Rules](#Convert-Rules) are used.
+
+## Serialization Process (BotActionArgumentAttribute)
+
+When serializing some object service gets all the object's properties, marked with `BotActionArgumentAttribute` and packs them ordering by `BotActionArgumentAttribute.ArgIndex`.
+
+For the next object the output data would be: "userid;true"
+
 ```C#
 public class Foo
 {
     [BotActionArgument(0)]
-    public bool Value { get; set; }
+    public CustomUser User { get; set; } // User { UserId = 'userid' }
 
-    public Foo(bool value)
-    {
-        Value = value;
-    }
-
-    public string GetAppendix(long num) => Math.Round((num * Math.Sin(num)) % Math.Cos(num), 2).ToString();
+    [BotActionArgument(1)]
+    public bool Value { get; set; } // true
 }
 ```
-```C#
-public void Rule(BotManager owner)
-{
-    var fooRule = new ConvertRule<Foo>(
-        (input) =>
-        {
-            if (string.IsNullOrEmpty(input))
-                return ConvertResult<Foo>.NullInput();
-            else if (!bool.TryParse(input, out bool res))
-                return ConvertResult<Foo>.Incorrect();
-            else
-                return ConvertResult<Foo>.OK(new Foo(res));
-        }),
-    owner.ResolveService<IArgsSerilalizerService>().AddRule(fooRule);
-}
-```
-See [Defining custom rules](#defining-custom-rules) section for more flexible solutions.
+
+
+# Convert Rules
+
+Convert rules defines how [`IArgsSerializeService`](#IArgsSerializeService) should parse input string.
+
+Convert Rules supports [function-oriented](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/ArgedInteractions-Code-Snippets#Function-Oriented-ConvertRule-TOut) and [class-oriented](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/ArgedInteractions-Code-Snippets/#Class-Oriented-ConverterBase-TOut) models. Convert Rules hierarchy:
+
+* `ConvertRule` - abstract base class.
+    * `ConvertRule<TOut>` - custom `TOut` rule with `Func<string, ConvertResult<TOut>>` converter.
+    * `ConverterBase<TOut>` - custom `TOut` abstract class `abstract ConvertResult<TOut> Converter(string)` method.
+        * [Default implementations](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/tree/master/SKitLs.Bots.Telegram.ArgsConverting/Argumentation/Model/Converters).
+
+
+## Convert Result
+
+Convert Rules return `ConvertResult` after processing input strings. Convert Result is a custom wrapper for the parsed object that provides ConvertResultType (Ok, NullInput, Incorrect, NotPresented, NotDefined), custom Result Message and parsed object.
+
+Full Convert Results source code could be found [here](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/tree/master/SKitLs.Bots.Telegram.ArgsConverting/Argumentation/Model).
+
 
 ## Accessing deserialized data
 When all things are setup, you can use it in your code:
