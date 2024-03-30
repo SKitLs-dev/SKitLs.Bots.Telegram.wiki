@@ -23,12 +23,12 @@ private async Task Do_SomeActionAsync(SomeArgumentClass args, SignedCallbackUpda
 
 [NugetHref]: https://www.nuget.org/packages/SKitLs.Bots.Telegram.ArgedInteractions "ArgedInteractions NuGet"
 [localsLink]: https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/tree/master/locals "Localization Files"
-[ScrollUp]: https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-ArgedInteractions#Contents
+[ScrollUp]: #Contents
 [SnippetsAddSerializer]: https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/ArgedInteractions-Code-Snippets#Add-Serialize-Service "How to add Serialize Service"
 [CoreExceps]: https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#exceptions
 
 
-# Contetns
+# Contents
 
 * [Setup](#Setup)
     * [Download Package](#Download-Package)
@@ -40,6 +40,10 @@ private async Task Do_SomeActionAsync(SomeArgumentClass args, SignedCallbackUpda
         * [Serialization Process (BotActionArgumentAttribute)](#Serialization-Process-BotActionArgumentAttribute)
 * [Convert Rules](#Convert-Rules)
     * [Convert Result](#Convert-Result)
+* [Arged Actions](#Arged-Actions)
+* [Features](#Features)
+    * [ArgumentWrapper](#ArgumentWrapper)
+    * [StringWrapper](#StringWrapper)
 
 # Setup
 
@@ -106,6 +110,8 @@ It works by next principle:
 2. Then, one-by-one, for each property packing methods are being raised.
 3. Packing bases on `IArgPackable`, which should be defined in class's interior.
 
+[Back to contents][ScrollUp]
+
 ### Packing (IArgPackable)
 
 For packing objects `IArgPackable` interface is used. If your custom object does not implement `IArgPackable` interface then `ToString()` overload would be used.
@@ -138,6 +144,8 @@ public class Foo
 }
 ```
 
+[Back to contents][ScrollUp]
+
 
 # Convert Rules
 
@@ -150,12 +158,14 @@ Convert Rules supports [function-oriented](https://github.com/SKitLs-dev/SKitLs.
     * `ConverterBase<TOut>` - custom `TOut` abstract class `abstract ConvertResult<TOut> Converter(string)` method.
         * [Default implementations](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/tree/master/SKitLs.Bots.Telegram.ArgsConverting/Argumentation/Model/Converters).
 
-
 ## Convert Result
 
 Convert Rules return `ConvertResult` after processing input strings. Convert Result is a custom wrapper for the parsed object that provides ConvertResultType (Ok, NullInput, Incorrect, NotPresented, NotDefined), custom Result Message and parsed object.
 
 Full Convert Results source code could be found [here](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/tree/master/SKitLs.Bots.Telegram.ArgsConverting/Argumentation/Model).
+
+[Back to contents][ScrollUp]
+
 
 # Arged Actions
 
@@ -172,10 +182,38 @@ public delegate Task BotArgedInteraction<TArg, TUpdate>(TArg args, TUpdate updat
 
 Arged Actions interior highlight could be found in [BotArgedCallback section](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/ArgedInteractions-Code-Snippets#BotArgedCallback).
 
+[Back to contents][ScrollUp]
+
+
 # Features
 
-## ArgumentWrapper\<T\>
+## ArgumentWrapper
 
-Due to the fact ArgedActions requires arguments with new() constructor (`TArg : notnull, new()`), sometimes it necessary 
+Due to the fact [ArgedActions](#Arged-Actions) requires arguments with new() constructor (`TArg : notnull, new()`), you can face some problems passing classes that should not or do not have one. In this case the best practice is to use `ArgumentWrapper<T>` class.
+
+[Serializer](IArgsSerializeService) will raise wrapper's new() ctor and required class object would be obtained via appropriate [convert rule](#Convert-Rules), which can implement more complex logic.
+
+```C#
+BotArgedCallback<ArgumentWrapper<Foo>> Callback = new("ActionName", "Label", Do_SomeAction);
+
+private async Task Do_SomeActionAsync(ArgumentWrapper<Foo> args, SignedCallbackUpdate update)
+{
+    // ...
+}
+```
+
+[Back to contents][ScrollUp]
+
 
 ## StringWrapper
+
+`StringWrapper` class is a default implementation of the `ArgumentWrapper<T>`. As written above `string` class can not be created with new() ctor. But default [`StringConverter`](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/blob/master/SKitLs.Bots.Telegram.ArgsConverting/Argumentation/Model/Converters/StringConverter.cs) can handle it properly.
+
+```C#
+public class StringWrapper : ArgumentWrapper<string>
+{
+    // ...
+}
+```
+
+[Back to contents][ScrollUp]
