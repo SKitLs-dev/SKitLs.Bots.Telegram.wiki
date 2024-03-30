@@ -339,7 +339,7 @@ _WIP_
 
 _[Back to contents](#Contents)_
 
-# Delivery Service
+## Delivery Service
 
 [See](#Bot-Settings)
 
