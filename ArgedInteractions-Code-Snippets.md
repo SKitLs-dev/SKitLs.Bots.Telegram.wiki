@@ -1,12 +1,14 @@
 # Contents
 
-* Add Serialize Service
-* Convert Rules
+* [Add Serialize Service](#Add-Serialize-Service)
+* [Convert Rules](#Convert-Rules)
     * [Function-Oriented (ConvertRule TOut)](#Function-Oriented-ConvertRule-TOut)
-    * Class-Oriented (ConverterBase<TOut>)
-* Implementation Examples
-    * Using Args Serializer
-        * BotArgedCallback
+    * [Class-Oriented (ConverterBase TOut)](#Class-Oriented-ConverterBase-TOut)
+* [Using Arged Actions](#Using-Arged-Actions)
+* [Implementation Examples](#Implementation-Examples)
+    * [Using Args Serializer](#Using-Args-Serializer)
+        * [BotArgedCallback](#BotArgedCallback)
+
 
 # Add Serialize Service
 
@@ -18,6 +20,10 @@ BotBuilder.NewBuilder("your_token")
     .AddService<IArgsSerilalizerService>(new ArgsSerilalizerService())
     .Build();
 ```
+
+_Last review: .ArgedInteractions v1.5.3_
+_[Back to contents](#Contents)_
+
 
 # Convert Rules
 
@@ -61,6 +67,40 @@ public class MyCustomDataTypeConverter : ConverterBase<MyCustomDataType>
 }
 ```
 
+_Last review: .ArgedInteractions v1.5.3_
+_[Back to contents](#Contents)_
+
+
+# Using Arged Actions
+
+To explore arged actions visit [link](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-ArgedInteractions#Arged-Actions).
+
+To explore custom implementation check how bot's menus are realized. _(TODO: add ref)_
+
+```C#
+public class FooArgs
+{
+    [BotActionArgument(0)]
+    public CustomUser User { get; set; } // User { UserId = 'userid' }
+
+    [BotActionArgument(1)]
+    public bool Value { get; set; } // true
+}
+```
+
+```C#
+private BotArgedCallback<FooArgs> ArgedCallback = new("ArgedCall", "Label", Do_ArgedAsync)
+
+private async Task Do_ArgedAsync(FooArgs args, SignedCallbackUpdate update)
+{
+    // Access args.User or args.Value
+}
+```
+
+_Last review: .ArgedInteractions v1.5.3_
+_[Back to contents](#Contents)_
+
+
 # Implementation Examples
 
 ## Using Args Serializer
@@ -99,3 +139,6 @@ public class BotArgedCallback<TArg> : DefaultCallback, IArgedAction<TArg, Signed
     }
 }
 ```
+
+_Last review: .ArgedInteractions v1.5.3_
+_[Back to contents](#Contents)_
