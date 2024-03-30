@@ -282,11 +282,13 @@ public class DefaultCallback : DefaultBotAction<SignedCallbackUpdate>
 >
 > But in case Action's checker is 'StartsWith' (ex. `action.ActionNameBase.StartsWith(update.Text)`), _'/**re**set'_ and _'/**re**build'_ commands will be executed.
 
-Some defaults are `DefaultCallback` or `DefaultCommand`. But across the solution you can find such actions as BotArgCommand<TArg> or DefaultProcessBase _(TODO: add ref)_
+Some [defaults](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/tree/master/SKitLs.Bots.Telegram.Core/Interactions/Defaults) are `DefaultCallback` or `DefaultCommand`. But across the solution you can find such actions as [BotArgCommand\<TArg\>](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-ArgedInteractions#Arged-Actions) or DefaultProcessBase _(TODO: add ref)_
 
 ```C#
-public class BotArgCommand<TArg> : DefaultCommand, IArgedAction<TArg, SignedMessageTextUpdate> where TArg : notnull, new() { }
-public abstract class DefaultProcessBase : IBotProcess, IStatefulIntegratable<SignedMessageTextUpdate>, IBotAction<SignedMessageTextUpdate> { }
+public class BotArgCommand<TArg> : DefaultCommand, IArgedAction<TArg, SignedMessageTextUpdate>
+    where TArg : notnull, new() { }
+public abstract class DefaultProcessBase : IBotProcess, IStatefulIntegratable<SignedMessageTextUpdate>,
+    IBotAction<SignedMessageTextUpdate> { }
 ```
 
 Though they contain more complex logic, Action Managers are still able to handle them properly.
