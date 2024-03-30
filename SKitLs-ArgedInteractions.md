@@ -29,13 +29,17 @@ private async Task Do_SomeActionAsync(SomeArgumentClass args, SignedCallbackUpda
 
 
 # Contetns
-* Setup
-    * Download Package
-    * Download Locals
-    * Integration
+
+* [Setup](#Setup)
+    * [Download Package](#Download-Package)
+    * [Download Locals](#Download-Locals)
+    * [Integration](#Integration)
 * [IArgsSerializeService](#IArgsSerializeService)
     * [Default ArgsSerializeService](#Default-ArgsSerializeService)
         * [Packing and IArgPackable](#Packing-IArgPackable)
+        * [Serialization Process (BotActionArgumentAttribute)](#Serialization-Process-BotActionArgumentAttribute)
+* [Convert Rules](#Convert-Rules)
+    * [Convert Result](#Convert-Result)
 
 # Setup
 
@@ -74,20 +78,20 @@ See how it is used in [Argumented Actions](https://github.com/SKitLs-dev/SKitLs.
 
 The default implementation for the `IArgsSerializeService` is `ArgsSerializeService`.
 
-| Method | Returns              | Method                                  | Description
-| ------ | :------------------: | --------------------------------------- | ---------------
-| public | `ConvertRule?`       | FindRule(Type)                          | Tries to get Convert Rule for a type.
-| public | `ConvertRule`        | ResolveTypeRule(Type)                   | Gets appropriate rule or throws [`NotDefinedException`][CoreExceps].
-| public | `ConvertRule<TOut>?` | FindRule\<TOut\>()                        | Tries to get Convert Rule for a type `TOut`.
-| public | `ConvertRule<TOut>`  | ResolveTypeRulу\<TOut\>()                 | Gets appropriate rule or throws [`NotDefinedException`][CoreExceps].
-| public | `bool`               | IsDefined<TOut>()                       | Returns whether appropriate rule is defined.
-| public | `void`               | AddRule<TOut>(ConvertRule<TOut>, bool)  | Adds or overrides new rule. Is arg `override = false` throws [`DuplicationException`][CoreExceps].
-| public | `void`               | Clear()                                 | Clears all defined rules.
-| public | `string`             | [Pack<TIn>(TIn)](#Packing)              | Converts an object to a string representation.
-| public | `ConvertResult<TOut>`| [Unpack<TOut>(string)](#Packing)        | Gets an object from its string representation.
-| public | `string`             | Serialize<TIn>(TIn, char)               | Serializes object's properties to a string representation and combines them, using provided `char splitToken`.
-| public | `ConvertResult<TOut>`| Deserialize<TOut>(string, char)         | Deserializes string line to new object of a type `TOut : new()`.
-| public | `ConvertResult<TOut>`| DeserializeTo<TOut>(string, TOut, char) | Deserializes string line to the provided object of a type `TOut`.
+| Method | Returns              | Method                                     | Description
+| ------ | :------------------: | ------------------------------------------ | ---------------
+| public | `ConvertRule?`       | FindRule(Type)                             | Tries to get Convert Rule for a type.
+| public | `ConvertRule`        | ResolveTypeRule(Type)                      | Gets appropriate rule or throws [`NotDefinedException`][CoreExceps].
+| public | `ConvertRule<TOut>?` | FindRule\<TOut\>()                         | Tries to get Convert Rule for a type `TOut`.
+| public | `ConvertRule<TOut>`  | ResolveTypeRulу\<TOut\>()                  | Gets appropriate rule or throws [`NotDefinedException`][CoreExceps].
+| public | `bool`               | IsDefined\<TOut\>()                        | Returns whether appropriate rule is defined.
+| public | `void`               | AddRule\<TOut\>(ConvertRule\<TOut\>, bool) | Adds or overrides new rule. Is arg `override = false` throws [`DuplicationException`][CoreExceps].
+| public | `void`               | Clear()                                    | Clears all defined rules.
+| public | `string`             | [Pack\<TIn\>(TIn)](#Packing)               | Converts an object to a string representation.
+| public | `ConvertResult<TOut>`| [Unpack\<TOut\>(string)](#Packing)         | Gets an object from its string representation.
+| public | `string`             | Serialize\<TIn\>(TIn, char)                | Serializes object's properties to a string representation and combines them, using provided `char splitToken`.
+| public | `ConvertResult<TOut>`| Deserialize\<TOut\>(string, char)          | Deserializes string line to new object of a type `TOut : new()`.
+| public | `ConvertResult<TOut>`| DeserializeTo\<TOut\>(string, TOut, char)  | Deserializes string line to the provided object of a type `TOut`.
 
 By default, the `ArgsSerializeService` defines [the following rules](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/tree/master/SKitLs.Bots.Telegram.ArgsConverting/Argumentation/Model/Converters):
 * Bool
@@ -117,7 +121,7 @@ public class CustomUser : IArgPackable
 
 For unpacking [Convert Rules](#Convert-Rules) are used.
 
-## Serialization Process (BotActionArgumentAttribute)
+### Serialization Process (BotActionArgumentAttribute)
 
 When serializing some object service gets all the object's properties, marked with `BotActionArgumentAttribute` and packs them ordering by `BotActionArgumentAttribute.ArgIndex`.
 
@@ -152,176 +156,3 @@ Convert Rules supports [function-oriented](https://github.com/SKitLs-dev/SKitLs.
 Convert Rules return `ConvertResult` after processing input strings. Convert Result is a custom wrapper for the parsed object that provides ConvertResultType (Ok, NullInput, Incorrect, NotPresented, NotDefined), custom Result Message and parsed object.
 
 Full Convert Results source code could be found [here](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/tree/master/SKitLs.Bots.Telegram.ArgsConverting/Argumentation/Model).
-
-
-## Accessing deserialized data
-When all things are setup, you can use it in your code:
-```C#
-public IArgedAction<Foo, SignedCallbackUpdate> FooCallback => new BotArgedCallback<Foo>("fooCallBase", "Foo Label", Do_FooAsync);
-private async Task Do_FooAsync(Foo args, SignedCallbackUpdate update)
-{
-    var text = (args.Value
-        ? "Your Foo was True"
-        : "Your Foo was not True") + "\n";
-    text += args.GetAppendix(update.OriginalSource.Id)
-    await Owner.DeliveryService.ReplyToSender(text, update)
-}
-```
-See [how argumented actions are used](#using-argumented-actions) in the `*.PageNavs` project.
-
-## Integrating to menu
-To integrate your Arg Action you can do both: use .GetSerializedData() or use `PairedInlineMenu` with preset `IArgsSerilalizerService`:
-```C#
-var foo = new(False);
-var service = update.Owner.ResolveService<IArgsSerilalizerService>();
-var menu = new PairedInlineMenu();
-menu.Add(FooCallback.Label, FooCallback.GetSerializedData(foo, service));
-```
-or
-```C#
-var res = new PairedInlineMenu()
-{
-    Serializer = update.Owner.ResolveService<IArgsSerilalizerService>(),
-};
-for (int i = 0; i < 10; i++)
-{
-    res.Add(FooCallback, new Foo(i % 2 == 0))
-}
-```
-See `*.PageNavs` [menu's building process](#adding-arg-actions-to-menus) to get an example.
-
-# Examples
-## Argumented Actions
-Look at how argumented actions are realized:
-
-Defaults Actions such as `DefaultCommand` requires `BotInteraction<TUpdate>`, which should be executed:
-```C#
-public delegate Task BotInteraction<TUpdate>(TUpdate update) where TUpdate : ICastedUpdate;
-```
-```C#
-// ActionManager
-await action.Action(update);
-```
-
-At the same time Argumented action requires `BotArgedInteraction<TArg, TUpdate>` to be executed, though ActionsManager interior is not changed:
-```C#
-public delegate Task BotArgedInteraction<TArg, TUpdate>(TArg args, TUpdate update) where TUpdate : ICastedUpdate;
-```
-```C#
-// ActionManager
-await action.Action(update);
-```
-
-Argumented action intercepts default action and defines it as its interior one. At the same time, it asks user to define an argumented one:
-```C#
-public BotArgCommand(string @base, BotArgedInteraction<TArg, SignedMessageTextUpdate> action, char splitToken = ' ') : base(@base)
-{
-    Action = MiddleAction;
-    ArgAction = action;
-    SplitToken = splitToken;
-}
-
-private async Task MiddleAction(SignedMessageTextUpdate update)
-{
-    var argService = update.Owner.ResolveService<IArgsSerilalizerService>();
-
-    // A bit unsafe. Would be updated later.
-    var args = DeserializeArgs(update, argService).Value;
-    await ArgAction.Invoke(args, update);
-}
-```
-## Defining custom rules
-Overall, you should not be bounded by any TryParse() solutions. You can define ConvertRule in any way you want to.
-
-Take a look at how it is realized in `SKitLs..PageNavs` project.
-
-First of all, we declares some prototyping interface `IBotPage`, which can be implemented in any project, but still would be handled properly.
-```C#
-public interface IBotPage : IArgPackable
-{
-    public string PageId { get; }
-
-    public string GetPacked() => PageId;
-}
-```
-Next step is to define appropriate ConvertRule. This is how `DefaultMenuManager` works:
-```C#
-private List<IBotPage> DefinedPages { get; } = new();
-
-public IBotPage? TryGetDefined(string pageId) => DefinedPages.Find(x => x.PageId== pageId);
-
-public bool IsDefined(string pageId) => TryGetDefined(pageId) is not null;
-
-// This is implemented from IOwnerCompilable
-private void OnReflectiveCompile(object sender, BotManager owner)
-{
-    var pageRule = new ConvertRule<IBotPage>(pid => IsDefined(pid)
-        ? ConvertResult<IBotPage>.OK(TryGetDefined(pid)!)
-        : ConvertResult<IBotPage>.Incorrect($"Page with id {pid} is not defined."));
-    owner.ResolveService<IArgsSerilalizerService>().AddRule(pageRule);
-}
-```
-
-## Using argumented actions
-After `OnReflectiveCompile` is executed, all the rules are added to serializer. From now and on, rules would be used automatically.
-
-In `*.PageNavs` special arguments class is declared:
-```C#
-public class NavigationArgs
-{
-    [BotActionArgument(0)]
-    public IBotPage Page { get; set; } = null!;
-        
-    [BotActionArgument(1)]
-    public bool Refresh { get; set; } = false;
-
-    public NavigationArgs() { }
-        
-    public NavigationArgs(IBotPage page, bool refresh = false)
-    {
-        Page = page;
-        Refresh = refresh;
-    }
-}
-```
-It is used in DefaultMenuManager:
-```C#
-public IArgedAction<NavigationArgs, SignedCallbackUpdate> OpenPageCallabck
-    => new BotArgedCallback<NavigationArgs>(IMenuManager.OpenCallBase, "{open menu}", OpenMenuAsync);
-
-private async Task OpenMenuAsync(NavigationArgs args, SignedCallbackUpdate update)
-    => await (CheckSession(update) ? PushPageAsync(args.Page, update, args.Refresh) : HandleSessionExpiredAsync(update));
-```
-It allows to to get, open certain page and store it in session data in just two lines of a code, though callback data looks like:
-```
-OpenMenuPage;15;false
-```
-
-## Adding arg actions to menus
-This is how message's menu is built in `PageNavMenu`:
-```C#
-public IMesMenu Build(IBotPage? previous, IBotPage owner, ISignedUpdate update)
-{
-    // To access preset Callbacks
-    var mm = update.Owner.ResolveService<IMenuManager>();
-
-    var res = new PairedInlineMenu()
-    {
-        Serializer = update.Owner.ResolveService<IArgsSerilalizerService>(),
-        ColumnsCount = ColumnsCount,
-    };
-
-    // Dynamically add all pages
-    PagesLinks.ForEach(page => res.Add(string.Format(IPageMenu.NavigationLabelMask, page.GetLabel(update)), mm.OpenPageCallabck, new NavigationArgs(page)));
-
-    // Dynamically add all actions
-    Actions.ForEach(act => res.Add(act));
-
-    if (previous is not null)
-        res.Add(update.Owner.ResolveBotString(PNSettings.BackButtonLocalKey), mm.BackCallabck, true);
-    if (ExitButtonLink is not null)
-        res.Add(update.Owner.ResolveBotString(PNSettings.ExitButtonLocalKey), mm.OpenPageCallabck, new NavigationArgs(ExitButtonLink, true), true);
-
-    return res;
-}
-```
