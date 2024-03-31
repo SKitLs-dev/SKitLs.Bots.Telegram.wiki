@@ -76,7 +76,19 @@ Serves as an abstract base for specific messages, listed below.
 
 `OutputMessageText` presents an OutputMessage with preset text base, which could be manipulated by ContentBuilder.
 
-`MultiblockMessage` _(kinda Obsolete)_ presents a specific message with paragraphs. Paragraphs are built automatically. [Usage example](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/AdvancedMessages-Code-Snippets#Multiblock-Message).
+`MultiblockMessage` _(kinda Obsolete)_ presents a specific message with paragraphs. Paragraphs are built automatically.
+
+```C#
+var multiblock = new MultiblockMessage();
+multiblock.Header = "Header";
+multiblock.AddBlock("Block 1.");
+multiblock.AddBlock("Block 2.");
+multiblock.Footer = "Footer";
+```
+
+Results in:
+
+![MultiblockMessage Example](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/assets/133913792/db846a84-79d8-4e81-a5c5-9fd23ba196e9)
 
 ## Localized Messages
 
