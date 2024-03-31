@@ -132,6 +132,28 @@ Base abstract class for [Inline Keyboard Markup](https://core.telegram.org/bots/
 
 Implemented in 1 class: `InlineMenu`.
 
+Inline Menu class supports several shortcuts for [Callbacks](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-Core#Bot-Actions) integration (inc. [ArgedCallbacks](https://github.com/SKitLs-dev/SKitLs.Bots.Telegram/wiki/SKitLs-ArgedInteractions#Arged-Actions)). `Add(...)` method overloads.
+
+```C#
+// Basic one
+public void Add(IBuildableContent<IInlineButton> button) { }
+
+// Overloads
+public void Add(IInlineButton button) => Add(new SelfBuild<IInlineButton>(button));
+
+public void Add(DefaultCallback callback...) { }
+
+public void Add<T>(BotArgedCallback<T> callback, T data...) { }
+
+public void Add(string actionLabel, IBotAction<SignedCallbackUpdate> callback...) { }
+
+public void Add<T>(string customLabel, IArgedAction<T, SignedCallbackUpdate> callback, T data...) { }
+
+public void Add(LabeledData data...) { }
+
+public void Add(string label, string data...) { }
+```
+
 [Back to contents][ScrollUp]
 
 
